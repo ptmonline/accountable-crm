@@ -7,7 +7,7 @@
     <title>Accountable</title>
     <script>
       // Sets the saved light or dark mode before anything draws, so dark mode never
-      // flashes light. Keep in step with readTheme() in src/lib/theme.ts.
+      // flashes light. The key is THEME_KEY in src/lib/theme.ts.
       try {
         document.documentElement.dataset.theme =
           localStorage.getItem("accountable-theme") === "dark"

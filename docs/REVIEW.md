@@ -10,7 +10,7 @@ Make a separate pass over every change for each of these:
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
 - **Matches spec.md and plan.md:** the change does what `docs/spec.md` and the current change's `docs/changes/<branch name>/plan.md` say, with nothing missing and nothing extra.
 - **Described by spec.md:** flag any code whose behavior `docs/spec.md` doesn't describe.
-- **Follows STANDARDS.md:** the change follows the coding standards in `docs/STANDARDS.md`.
+- **Follows STANDARDS.md:** the change follows the coding standards in `docs/STANDARDS.md`. In particular, flag tests that pin exact color values, token names or the page's structure (such as a parent locator) instead of what the user gets: this has happened on two changes. Also flag code that only tests call, and comments the change has made untrue.
 
 ## Important
 

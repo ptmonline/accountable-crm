@@ -22,22 +22,9 @@ test("stage order and usual probabilities", () => {
   ]);
 });
 
-test("each stage is filled with its own stage token", () => {
-  expect(STAGES.map((s) => STAGE_COLORS[s].fill)).toEqual([
-    "var(--stage-new)",
-    "var(--stage-qualified)",
-    "var(--stage-proposal)",
-    "var(--stage-negotiation)",
-    "var(--stage-won)",
-    "var(--stage-lost)",
-  ]);
-});
-
-test("open stages take black text on yellow, Won and Lost take the ink pairings", () => {
-  for (const stage of ["New", "Qualified", "Proposal", "Negotiation"] as const)
-    expect(STAGE_COLORS[stage].text).toBe("var(--on-yellow)");
-  expect(STAGE_COLORS.Won.text).toBe("var(--on-ink)");
-  expect(STAGE_COLORS.Lost.text).toBe("var(--ink)");
+test("every stage has a color of its own, so neighbouring stages never look the same", () => {
+  const fills = STAGES.map((s) => STAGE_COLORS[s].fill);
+  expect(new Set(fills).size).toBe(STAGES.length);
 });
 
 test("expected revenue rounds each deal like the backend", () => {

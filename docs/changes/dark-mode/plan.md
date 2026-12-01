@@ -177,3 +177,4 @@ Each phase ends with `npm run check:quick` passing. Phases 1 and 2 also end with
 - **`Column.tsx` needed no change:** `btn-white` was already `panel`.
 - **The `Sidebar` render test** is in `ThemeSwitch.test.tsx`.
 - **VoiceOver** wasn't run by hand. The role, name and on/off state it reads out are covered by the unit and end-to-end tests.
+- **After the review, `readTheme()` was removed.** The app never called it: only the inline script in `index.html` reads the saved mode, and the app takes the mode from the attribute that script sets. Its unit tests were removed with it. A new end-to-end test checks that an unknown stored value opens in light mode, which they used to cover. The stage and badge unit tests no longer check exact token names. The stage test now checks that every stage has a color of its own.

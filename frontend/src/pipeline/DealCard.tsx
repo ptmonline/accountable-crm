@@ -6,7 +6,7 @@ import { formatDate, money } from "../lib/format";
 import { isOpen } from "../lib/stages";
 import styles from "./Pipeline.module.css";
 
-/** What a card shows. Late cards are black, with a "Late" badge and the close date in bold. */
+/** What a card shows. Late cards are drawn in ink (black, or near-white in dark mode), with a "Late" badge and the close date in bold. */
 export function DealCardBody({ deal }: { deal: Deal }) {
   return (
     <>
@@ -22,7 +22,7 @@ export function DealCardBody({ deal }: { deal: Deal }) {
             ? `${isOpen(deal.stage) ? "Close" : "Closed"} ${formatDate(deal.close_date)}`
             : "No close date"}
         </span>
-        {deal.is_late && <LateBadge onDark />}
+        {deal.is_late && <LateBadge onLateCard />}
       </p>
     </>
   );

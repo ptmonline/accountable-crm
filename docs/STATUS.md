@@ -65,6 +65,24 @@ The `mvp` branch was reviewed against `main` with `docs/REVIEW.md` (style nits l
 
 Done to `docs/changes/dark-mode/plan.md`. A "Dark mode" switch at the foot of the sidebar turns the whole app dark, and the choice is kept in the browser. Light mode is unchanged apart from the switch: a pixel comparison of every page, form, dialog, row hover and toast showed no difference, with zero tolerance. Every color now lives in `frontend/src/styles/tokens.css`, and a unit test fails on a color written anywhere else. Axe finds no contrast failures on any page in either mode. Screenshots of the dashboard and the pipeline in both modes are in `docs/changes/dark-mode/`.
 
+## Review of the dark-mode branch (1 December 2026)
+
+The `dark-mode` branch was reviewed against `main` with `docs/REVIEW.md` (style left out). No Important findings. Every finding is fixed:
+
+| Finding | Fix |
+|---|---|
+| `docs/spec.md` didn't say that the browser's own controls (date picker, drop-down lists, checkboxes, scrollbars) turn dark in dark mode. | A line in "Light and dark mode". |
+| `readTheme()` in `frontend/src/lib/theme.ts` was only called by its tests. The inline script in `index.html` is what reads the saved mode. | Removed with its tests. A unit test pins the storage key the script reads, and an end-to-end test checks that an unknown stored value opens in light mode. |
+| The stage and badge unit tests checked exact token names, and a toast test found the toast through its parent element. | The stage test checks that every stage has a color of its own, and the toast is found inside the toast area. |
+| Two comments and the `lateOnDark` name said late cards are black, which is only true in light mode. | Reworded, and renamed to `lateOnCard`. |
+
+**Harness changes** (`docs/IMPROVE.md`):
+
+- `AGENTS.md`: read existing code before the spec or a plan describes it. The spec and plan got it wrong three times on this change.
+- `docs/REVIEW.md`: flag tests that pin exact colors, token names or page structure (two changes in a row), code that only tests call, and comments made untrue.
+- `docs/IMPROVE.md`: names where to look for what went wrong, and adds this section to every review.
+- Suggested for `docs/STANDARDS.md`, for the person to decide: "Test what the user gets (contrast, a distinct color per stage, roles and names), not exact color values or token names."
+
 ## Known limits
 
 - The deals table's columns are tight at 1280px wide; below that, the page scrolls sideways, as the spec allows.

@@ -72,6 +72,16 @@ test("a saved dark mode is set before the app's code runs, so light never flashe
   allowProblems(problems, /net::ERR_FAILED|Failed to load resource/);
 });
 
+test("anything other than dark in storage opens in light mode", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("accountable-theme", "purple"),
+  );
+  await page.goto("/");
+  await expectMode(page, "light");
+});
+
 test("the switch works from the keyboard", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -120,9 +130,9 @@ test("forms, dialogs and messages follow dark mode", async ({
     column(page, "Negotiation").getByTestId("deal-card").first(),
     "above",
   );
-  const toast = page
-    .getByText("Couldn't move the deal. It's back where it was.")
-    .locator("..");
+  const toast = page.getByRole("status").locator("div", {
+    hasText: "Couldn't move the deal. It's back where it was.",
+  });
   await expect(toast).toHaveCSS("background-color", "rgb(244, 244, 242)");
   await expect(toast).toHaveCSS("color", "rgb(10, 10, 10)");
   allowProblems(problems, /net::ERR_FAILED/); // the failed save this test causes

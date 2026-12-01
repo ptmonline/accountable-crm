@@ -190,6 +190,7 @@ The figures come from the backend, which works them out from the database on eve
 - The app opens in light mode until the user turns the switch on, and then remembers the choice (decision 12). A reload, a new tab or a restart opens in the mode last chosen.
 - The saved mode is applied before the page first draws, so a user in dark mode never sees a flash of light mode.
 - The switch is a real switch for keyboards and screen readers: it's focusable, Space toggles it, and it announces "Dark mode, on" or "off".
+- The browser's own controls follow the mode too: in dark mode the date picker, the list that opens from a drop-down, checkboxes and scrollbars are drawn dark. On the four light surfaces (decision 11) they stay light.
 - Light mode looks exactly as it did before dark mode existed, apart from the switch.
 
 ### Money, numbers and dates

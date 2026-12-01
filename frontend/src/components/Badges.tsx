@@ -42,10 +42,10 @@ export function StatusBadge({ status }: { status: ContactStatus }) {
   );
 }
 
-/** "Late": yellow on black with a clock icon, or black on yellow on a black card. */
-export function LateBadge({ onDark = false }: { onDark?: boolean }) {
+/** "Late" with a clock icon: in ink, or black on yellow on a late card, which is already in ink. */
+export function LateBadge({ onLateCard = false }: { onLateCard?: boolean }) {
   return (
-    <span className={`badge ${onDark ? styles.lateOnDark : styles.late}`}>
+    <span className={`badge ${onLateCard ? styles.lateOnCard : styles.late}`}>
       <Icon name="clock" size={12} />
       Late
     </span>

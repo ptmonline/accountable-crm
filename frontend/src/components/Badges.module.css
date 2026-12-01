@@ -3,8 +3,8 @@
   color: var(--on-ink-accent);
 }
 
-/* On a black (late) card the badge flips to yellow with black text. */
-.lateOnDark {
+/* On a late card, which is already in ink, the badge is yellow with black text. */
+.lateOnCard {
   background: var(--yellow-300);
   color: var(--on-yellow);
 }

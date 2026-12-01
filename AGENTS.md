@@ -11,6 +11,8 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/IMPROVE.md`: how to improve the harness. Follow it at Deploy, after the review fixes and before the merge.
 - `docs/changes/<branch name>/`: one folder per change, named after its branch, holding that change's `intent.md` (why and what) and `plan.md` (how it's built). Read only the current change's folder, the one named after the current branch. Don't read other change folders: they're history, and `docs/spec.md` already describes what they built.
 
+Before `docs/spec.md` or a `plan.md` says how existing code looks, what a file holds or what needs to change in it, read that code. On the dark-mode change the spec and plan got existing code wrong three times (the tooltips' colors, a component that needed no change, a token nothing needed).
+
 Update `docs/STATUS.md` when you finish a piece of work. When a change alters the product, update `docs/spec.md` in the same change so it keeps describing the product as it stands.
 
 ## Checks

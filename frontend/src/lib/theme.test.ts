@@ -1,10 +1,4 @@
-import {
-  THEME_KEY,
-  applyTheme,
-  readTheme,
-  saveTheme,
-  shownTheme,
-} from "./theme";
+import { THEME_KEY, applyTheme, saveTheme, shownTheme } from "./theme";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -12,32 +6,11 @@ afterEach(() => {
   delete document.documentElement.dataset.theme;
 });
 
-describe("readTheme", () => {
-  test("is light when nothing is saved", () => {
-    expect(readTheme()).toBe("light");
-  });
-
-  test("is dark when dark is saved", () => {
-    localStorage.setItem(THEME_KEY, "dark");
-    expect(readTheme()).toBe("dark");
-  });
-
-  test("is light when something unknown is saved", () => {
-    localStorage.setItem(THEME_KEY, "purple");
-    expect(readTheme()).toBe("light");
-  });
-
-  test("is light when storage can't be read", () => {
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
-      throw new Error("blocked");
-    });
-    expect(readTheme()).toBe("light");
-  });
-});
-
 describe("saveTheme", () => {
   test("saves the mode under accountable-theme", () => {
     saveTheme("dark");
+    // The inline script in index.html reads this exact key.
+    expect(THEME_KEY).toBe("accountable-theme");
     expect(localStorage.getItem("accountable-theme")).toBe("dark");
     saveTheme("light");
     expect(localStorage.getItem("accountable-theme")).toBe("light");
