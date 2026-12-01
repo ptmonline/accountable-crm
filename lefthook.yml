@@ -1,0 +1,44 @@
+# Git hooks, installed by `npm install` (the "prepare" script runs `lefthook install`).
+# pre-commit formats the staged files and stages the fixes, then runs lint, types and
+# gitleaks. It leaves out the tests to stay quick: `npm run check` runs those.
+# Skip it once with `git commit --no-verify` or LEFTHOOK=0.
+
+pre-commit:
+  piped: true # format first, then check what was formatted
+  jobs:
+    - name: format
+      group:
+        parallel: true
+        jobs:
+          - name: prettier
+            glob:
+              - "frontend/**"
+              - "e2e/**"
+              - "scripts/**"
+              - "eslint.config.js"
+              - "playwright.config.ts"
+            run: npx prettier --write --ignore-unknown {staged_files}
+            stage_fixed: true
+          - name: ruff format
+            glob: ["backend/*.py", "backend/**/*.py"]
+            run: uv run ruff check --select I --fix {staged_files} && uv run ruff format {staged_files}
+            stage_fixed: true
+
+    - name: checks
+      group:
+        parallel: true
+        jobs:
+          - name: eslint
+            glob: "*.{js,mjs,cjs,jsx,ts,tsx}"
+            run: npx eslint --max-warnings 0 --no-warn-ignored {staged_files}
+          - name: ruff check
+            glob: ["backend/*.py", "backend/**/*.py"]
+            run: uv run ruff check {staged_files}
+          - name: tsc
+            glob: ["frontend/*.{ts,tsx}", "frontend/**/*.{ts,tsx}"]
+            run: npm run typecheck --workspace frontend
+          - name: ty
+            glob: ["backend/*.py", "backend/**/*.py"]
+            run: uv run ty check backend
+          - name: gitleaks
+            run: gitleaks git --pre-commit --staged --no-banner --redact .

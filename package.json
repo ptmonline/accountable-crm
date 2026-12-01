@@ -21,7 +21,8 @@
     "check:quick": "node scripts/run-checks.mjs --quick",
     "format": "prettier --write frontend e2e scripts eslint.config.js playwright.config.ts && uv run ruff check --select I --fix backend && uv run ruff format backend",
     "format:check:frontend": "prettier --check frontend e2e scripts eslint.config.js playwright.config.ts",
-    "lint:frontend": "eslint --max-warnings 0 ."
+    "lint:frontend": "eslint --max-warnings 0 .",
+    "prepare": "lefthook install"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.0",
@@ -32,6 +33,7 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.14.0",
+    "lefthook": "^2.2.4",
     "prettier": "^3.10.1",
     "typescript": "~6.0.0",
     "typescript-eslint": "^8.74.0"
