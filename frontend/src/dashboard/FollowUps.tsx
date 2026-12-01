@@ -90,7 +90,7 @@ export function FollowUps({
 
   return (
     <section
-      className={`panel ${styles.followUps}`}
+      className={`panel light-surface ${styles.followUps}`}
       aria-labelledby="follow-ups-heading"
     >
       <h2 className="panel-title" id="follow-ups-heading">

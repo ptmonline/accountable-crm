@@ -1,6 +1,6 @@
 .hero {
-  background: var(--ink);
-  color: #fff;
+  background: var(--night);
+  color: var(--white);
   border-radius: var(--radius-hero);
   padding: 28px 32px;
   display: grid;
@@ -38,7 +38,7 @@
 }
 
 .thisMonth .mono {
-  color: #fff;
+  color: var(--white);
 }
 
 .change {
@@ -62,7 +62,7 @@
 
 .stat {
   flex: 1;
-  background: var(--ink-soft);
+  background: var(--night-soft);
   border-radius: var(--radius-panel);
   padding: 16px 18px;
   display: flex;
@@ -93,12 +93,12 @@
 
 .statYellow {
   background: var(--yellow-300);
-  color: var(--ink);
+  color: var(--on-yellow);
 }
 
 .statYellow dt,
 .statYellow .note {
-  color: var(--ink);
+  color: var(--on-yellow);
 }
 
 .row3 {
@@ -240,6 +240,7 @@
 /* Follow-ups, in the yellow panel */
 .followUps {
   background: var(--yellow-300);
+  color: var(--on-yellow);
 }
 
 .followUps .panel-subtitle,
@@ -280,7 +281,7 @@
 }
 
 .followUps .list > li + li {
-  border-top-color: rgba(10, 10, 10, 0.18);
+  border-top-color: var(--line-strong);
 }
 
 .checkbox {
@@ -351,6 +352,7 @@
 
 .stageIcon {
   background: var(--yellow-300);
+  color: var(--on-yellow);
 }
 
 .at {
@@ -366,7 +368,7 @@
 
 .tooltip {
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
   border-radius: 8px;
   padding: 8px 10px;
   font-size: 12px;
@@ -377,5 +379,5 @@
   display: block;
   font-family: var(--font-mono);
   font-size: 13px;
-  color: var(--yellow-300);
+  color: var(--on-ink-accent);
 }

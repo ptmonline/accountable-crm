@@ -24,12 +24,12 @@
 .chipOn,
 .chipOn:hover {
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
 }
 
 .chipOn .chipCount {
   background: var(--yellow-300);
-  color: var(--ink);
+  color: var(--on-yellow);
 }
 
 .chipCount {

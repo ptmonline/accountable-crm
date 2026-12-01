@@ -39,7 +39,7 @@ function PipelineBoard({ pipeline }: { pipeline: Pipeline }) {
           </button>
         }
       />
-      <dl className={styles.summary} aria-label="Open deals">
+      <dl className={`light-surface ${styles.summary}`} aria-label="Open deals">
         <div>
           <dt>Open deals</dt>
           <dd data-testid="board-count">{number(board.board.count)}</dd>

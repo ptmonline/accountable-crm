@@ -1,7 +1,7 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(10, 10, 10, 0.32);
+  background: var(--scrim);
   z-index: 50;
 }
 
@@ -13,7 +13,7 @@
   width: 480px;
   max-width: 100vw;
   background: var(--panel);
-  box-shadow: -12px 0 40px rgba(10, 10, 10, 0.16);
+  box-shadow: var(--shadow-side);
   display: flex;
   flex-direction: column;
   z-index: 51;

@@ -13,9 +13,10 @@ import { Icon } from "../components/Icon";
 import { money, monthLabel, monthLongLabel, shortMoney } from "../lib/format";
 import styles from "./Dashboard.module.css";
 
-const YELLOW = "#FFD21F";
-const INK = "#0A0A0A";
-const GREY_400 = "#A3A3A3";
+// The revenue panel is a light surface: these tokens look the same in both modes.
+const YELLOW = "var(--yellow-300)";
+const INK = "var(--night)";
+const GREY_400 = "var(--grey-400)";
 
 /** "↑ 26% on October", "↓ 12% on October", or "Up from US$ 0" when last month was nothing. */
 export function changeText(
@@ -100,7 +101,10 @@ export function HeroPanel({ data }: { data: Dashboard }) {
   const winRate = winRateText(headline);
 
   return (
-    <section className={styles.hero} aria-label="Revenue won">
+    <section
+      className={`light-surface ${styles.hero}`}
+      aria-label="Revenue won"
+    >
       <div>
         <h2 className={styles.heroTitle}>Revenue won, past 12 months</h2>
         <p
@@ -140,7 +144,7 @@ export function HeroPanel({ data }: { data: Dashboard }) {
               data={months}
               margin={{ top: 28, right: 24, bottom: 0, left: 0 }}
             >
-              <CartesianGrid vertical={false} stroke="rgba(255,255,255,0.1)" />
+              <CartesianGrid vertical={false} stroke="var(--on-night-line)" />
               <XAxis
                 dataKey="month"
                 tickFormatter={monthLabel}
@@ -166,7 +170,7 @@ export function HeroPanel({ data }: { data: Dashboard }) {
               />
               <Tooltip
                 content={<RevenueTooltip />}
-                cursor={{ stroke: "rgba(255,255,255,0.35)", strokeWidth: 1 }}
+                cursor={{ stroke: "var(--on-night-cursor)", strokeWidth: 1 }}
               />
               <Area
                 type="linear"

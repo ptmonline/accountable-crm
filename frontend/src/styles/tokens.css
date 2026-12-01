@@ -1,34 +1,24 @@
-/* Accountable's design tokens (docs/spec.md, "Colors", decision 2: black, white and yellow). */
-:root {
-  /* Surfaces and ink */
-  --page: #f4f4f2;
-  --panel: #ffffff;
-  --ink: #0a0a0a;
-  --ink-soft: #262626;
-  --ink-muted: #5e5e5e;
-  --line: rgba(10, 10, 10, 0.1);
+/*
+ * Accountable's design tokens: the only place colors are written down
+ * (docs/spec.md, "Colors", decisions 2 and 11).
+ */
 
-  /* Greys: grey-400 is never used for text on white */
-  --grey-400: #a3a3a3;
-  --grey-200: #d4d4d4;
-  --grey-100: #e8e8e8;
+/* Tokens that are the same in both modes. */
+:root {
+  /* The black surfaces that stay black in dark mode: the sidebar, the revenue panel */
+  --night: #0a0a0a;
+  --night-soft: #262626;
+  --white: #ffffff;
+  --on-night-line: rgba(255, 255, 255, 0.1);
+  --on-night-cursor: rgba(255, 255, 255, 0.35);
 
   /* Yellows: fills behind black text, or marks on black. Never text on white. */
-  --yellow-50: #fff8db;
   --yellow-100: #ffefa8;
   --yellow-200: #ffe066;
   --yellow-300: #ffd21f;
   --yellow-400: #f5b800;
-  --yellow-600: #a67a00;
-  --yellow-700: #8a6400;
-
-  /* Stages, from New to Lost (decision 3) */
-  --stage-new: var(--yellow-100);
-  --stage-qualified: var(--yellow-200);
-  --stage-proposal: var(--yellow-300);
-  --stage-negotiation: var(--yellow-400);
-  --stage-won: var(--ink);
-  --stage-lost: var(--grey-200);
+  --yellow-tint: rgba(255, 210, 31, 0.16);
+  --on-yellow: #0a0a0a;
 
   /* Type */
   --font-sans: "Instrument Sans", system-ui, sans-serif;
@@ -41,11 +31,88 @@
   --radius-control: 8px;
   --radius-badge: 6px;
   --control-height: 36px;
-  --shadow: 0 1px 2px rgba(10, 10, 10, 0.06);
-  --shadow-lift: 0 14px 30px rgba(10, 10, 10, 0.18);
   --space-1: 8px;
   --space-2: 16px;
   --space-3: 24px;
   --space-4: 32px;
   --sidebar-width: 232px;
+}
+
+/*
+ * Light mode. `.light-surface` marks the surfaces that look the same in both modes
+ * (the sidebar, the revenue panel, the pipeline's summary strip, the follow-ups panel):
+ * everything inside them keeps these light values.
+ */
+:root,
+.light-surface {
+  color-scheme: light;
+
+  /* Surfaces and ink */
+  --page: #f4f4f2;
+  --panel: #ffffff;
+  --ink: #0a0a0a;
+  --on-ink: #ffffff;
+  --on-ink-muted: #d4d4d4;
+  --on-ink-accent: #ffd21f;
+  --ink-soft: #262626;
+  --ink-muted: #5e5e5e;
+  --line: rgba(10, 10, 10, 0.1);
+  --line-strong: rgba(10, 10, 10, 0.18);
+
+  /* Greys: grey-400 is never used for text on white */
+  --grey-400: #a3a3a3;
+  --grey-200: #d4d4d4;
+  --grey-100: #e8e8e8;
+
+  /* Yellows that change with the mode */
+  --yellow-50: #fff8db;
+  --yellow-600: #a67a00;
+  --yellow-700: #8a6400;
+
+  /* Charts, overlays and shadows */
+  --grid: rgba(163, 163, 163, 0.4);
+  --scrim: rgba(10, 10, 10, 0.32);
+  --shadow: 0 1px 2px rgba(10, 10, 10, 0.06);
+  --shadow-hover: 0 2px 8px rgba(10, 10, 10, 0.1);
+  --shadow-lift: 0 14px 30px rgba(10, 10, 10, 0.18);
+  --shadow-side: -12px 0 40px rgba(10, 10, 10, 0.16);
+
+  /* Stages, from New to Lost (decision 3) */
+  --stage-new: var(--yellow-100);
+  --stage-qualified: var(--yellow-200);
+  --stage-proposal: var(--yellow-300);
+  --stage-negotiation: var(--yellow-400);
+  --stage-won: var(--ink);
+  --stage-lost: var(--grey-200);
+}
+
+/* Dark mode (decision 11): only the tokens that change. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --page: #2a2a29;
+  --panel: #0a0a0a;
+  --ink: #f4f4f2;
+  --on-ink: #0a0a0a;
+  --on-ink-muted: #5e5e5e;
+  --on-ink-accent: #0a0a0a;
+  --ink-soft: #d4d4d4;
+  --ink-muted: #a3a3a3;
+  --line: rgba(244, 244, 242, 0.12);
+  --line-strong: rgba(244, 244, 242, 0.2);
+
+  --grey-400: #5e5e5e;
+  --grey-200: #4a4a4a;
+  --grey-100: #3a3a39;
+
+  --yellow-50: #2e2708;
+  --yellow-600: #ffd21f;
+  --yellow-700: #ffd21f;
+
+  --grid: rgba(94, 94, 94, 0.6);
+  --scrim: rgba(0, 0, 0, 0.6);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.5);
+  --shadow-lift: 0 14px 30px rgba(0, 0, 0, 0.6);
+  --shadow-side: -12px 0 40px rgba(0, 0, 0, 0.5);
 }

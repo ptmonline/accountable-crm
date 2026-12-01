@@ -51,7 +51,7 @@
   padding: 10px 12px;
   border-radius: var(--radius-control);
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
 }
 
 .check {

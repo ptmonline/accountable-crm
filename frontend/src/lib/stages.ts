@@ -26,14 +26,17 @@ export const USUAL_PROBABILITY: Record<Stage, number> = {
   Lost: 0,
 };
 
-/** Fill and text color per stage (decision 3): light to strong yellow, Won black, Lost grey. */
+/**
+ * Fill and text color per stage, as tokens (decision 3): light to strong yellow,
+ * Won in ink (black, or near-white in dark mode), Lost grey.
+ */
 export const STAGE_COLORS: Record<Stage, { fill: string; text: string }> = {
-  New: { fill: "#FFEFA8", text: "#0A0A0A" },
-  Qualified: { fill: "#FFE066", text: "#0A0A0A" },
-  Proposal: { fill: "#FFD21F", text: "#0A0A0A" },
-  Negotiation: { fill: "#F5B800", text: "#0A0A0A" },
-  Won: { fill: "#0A0A0A", text: "#FFFFFF" },
-  Lost: { fill: "#D4D4D4", text: "#0A0A0A" },
+  New: { fill: "var(--stage-new)", text: "var(--on-yellow)" },
+  Qualified: { fill: "var(--stage-qualified)", text: "var(--on-yellow)" },
+  Proposal: { fill: "var(--stage-proposal)", text: "var(--on-yellow)" },
+  Negotiation: { fill: "var(--stage-negotiation)", text: "var(--on-yellow)" },
+  Won: { fill: "var(--stage-won)", text: "var(--on-ink)" },
+  Lost: { fill: "var(--stage-lost)", text: "var(--ink)" },
 };
 
 export function isOpen(stage: Stage): boolean {

@@ -25,9 +25,9 @@ const STATUS_COLORS: Record<
   ContactStatus,
   { background: string; color: string }
 > = {
-  lead: { background: "var(--yellow-100)", color: "var(--ink)" },
-  qualified: { background: "var(--yellow-300)", color: "var(--ink)" },
-  customer: { background: "var(--ink)", color: "#fff" },
+  lead: { background: "var(--yellow-100)", color: "var(--on-yellow)" },
+  qualified: { background: "var(--yellow-300)", color: "var(--on-yellow)" },
+  customer: { background: "var(--ink)", color: "var(--on-ink)" },
 };
 
 export function statusLabel(status: ContactStatus): string {

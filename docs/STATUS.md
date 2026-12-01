@@ -61,12 +61,19 @@ The `mvp` branch was reviewed against `main` with `docs/REVIEW.md` (style nits l
 | Moving a contact to another organization (or to none) left them as main contact on deals at their old organization, breaking decision 6. Editing such a deal later silently cleared the main contact. | Important | Moving a contact now clears them as main contact on deals at any other organization (`backend/services/contacts.py`), and the contact form says so when the organization changes. Tests in `test_api_contacts.py` and `ContactForm.test.tsx`. |
 | `.mcp.json` ran `@playwright/mcp@latest`, so whatever was published last would run. | Nit | Pinned to `@playwright/mcp@0.0.86`. |
 
+## Dark mode (1 December 2026, branch `dark-mode`)
+
+Done to `docs/changes/dark-mode/plan.md`. A "Dark mode" switch at the foot of the sidebar turns the whole app dark, and the choice is kept in the browser. Light mode is unchanged apart from the switch: a pixel comparison of every page, form, dialog, row hover and toast showed no difference, with zero tolerance. Every color now lives in `frontend/src/styles/tokens.css`, and a unit test fails on a color written anywhere else. Axe finds no contrast failures on any page in either mode. Screenshots of the dashboard and the pipeline in both modes are in `docs/changes/dark-mode/`.
+
 ## Known limits
 
 - The deals table's columns are tight at 1280px wide; below that, the page scrolls sideways, as the spec allows.
 - A toast at the bottom right can briefly cover the last row's actions button. It goes after 6 seconds or when dismissed.
 - The pipeline's mouse-drag e2e test failed once in several full runs while the fixes were made, and passed on every run after. Watch it for flakiness.
 - pytest shows one deprecation warning from Starlette about `httpx`. It's harmless; the plan names `httpx`, so it's kept.
+
+- In dark mode a few fills only just stand apart from what's around them: black panels on the dark grey page (about 1.4:1), the Lost column header, Cancel buttons, and the actions menu, which is the same black as the table under it. Words and icons carry the meaning, as decision 2 asks, but they're worth a look.
+- The dark mode switch's screen reader announcement was checked through its role and state in the tests, not with VoiceOver by hand.
 
 ## Next
 

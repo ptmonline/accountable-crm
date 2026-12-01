@@ -49,3 +49,10 @@ export async function expectNoContrastFailures(page: Page): Promise<void> {
   );
   expect(failures, "color-contrast failures").toEqual([]);
 }
+
+/** Opens the app in dark mode on every load of this page, as if the user had chosen it before. */
+export async function useDarkMode(page: Page): Promise<void> {
+  await page.addInitScript(() =>
+    localStorage.setItem("accountable-theme", "dark"),
+  );
+}

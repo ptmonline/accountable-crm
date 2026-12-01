@@ -33,7 +33,7 @@ These are settled choices about how the product behaves.
 8. **Dates.** "Today", "late" and "overdue" use the computer's local date. Follow-up dates and close dates have no time. Activities record a date and time.
 9. **No internet.** The three fonts are bundled with the app through `@fontsource` packages instead of loading from Google Fonts.
 10. **Sample data and the calendar.** The sample data is dated relative to the day it's created, so charts, late deals and overdue follow-ups look right after every `npm run seed`. Data created weeks ago ages naturally, as real data would.
-11. **Dark mode flips black, not yellow.** In dark mode the page and panels turn dark, and `ink` turns near-white. Anything that's black to stand out in light mode (the Won stage, late cards, the "Late" and "Overdue" badges, the Delete button, toasts) is drawn in `ink`, so it becomes near-white with black text and still stands out. Two things don't flip: the yellows, which stay fills behind black text, and the two `night` surfaces, the sidebar and the dashboard's revenue panel, which stay black in both modes. Whatever sits on a `night` or yellow surface (the revenue panel's chart and figures, the follow-ups panel and its badges) looks the same in both modes.
+11. **Dark mode flips black, not yellow.** In dark mode the page and panels turn dark, and `ink` turns near-white. Anything that's black to stand out in light mode (the Won stage, late cards, the "Late" and "Overdue" badges, the Delete button, toasts) is drawn in `ink`, so it becomes near-white with black text and still stands out. Two things don't flip: the yellows, which stay fills behind black text, and the four light surfaces (the sidebar, the dashboard's revenue panel, the pipeline's summary strip and the follow-ups panel). Inside a light surface every token keeps its light value, so the surface and everything on it (the revenue chart and figures, the follow-up badges) look the same in both modes, and the sidebar and the revenue panel stay black.
 12. **Light mode by default, remembered in the browser.** The app opens in light mode until the user switches. The choice is kept in the browser's local storage, not in the database, so `npm run seed` doesn't reset it and clearing the browser's site data does. The app doesn't follow the computer's own dark mode setting.
 
 ## Scope
@@ -279,7 +279,7 @@ The endpoints:
   - `@fontsource` for the fonts
   - date-fns for dates
 - In development, Vite sends `/api` requests on to the backend.
-- **Colors live only in `frontend/src/styles/tokens.css`,** as CSS variables. Light mode's values sit on `:root`, and dark mode's on `:root[data-theme="dark"]`, overriding only the tokens that change. Components, stage colors and Recharts charts all use `var(--token)`, with no color values of their own, so they follow the mode with no code of their own.
+- **Colors live only in `frontend/src/styles/tokens.css`,** as CSS variables. Light mode's values sit on `:root`, and dark mode's on `:root[data-theme="dark"]`, overriding only the tokens that change. The `light-surface` class gives an element and everything inside it the light values again, for the four light surfaces in decision 11. Components, stage colors and Recharts charts all use `var(--token)`, with no color values of their own, so they follow the mode with no code of their own.
 - **The mode** is the `data-theme` attribute on `<html>`, `light` or `dark`, saved in local storage under `accountable-theme`. A small inline script in `index.html` reads it and sets the attribute before the app loads (so there's no flash), and the sidebar switch changes both. Anything other than `dark` in storage, or storage that can't be read, means light mode.
 
 ### Tests
@@ -361,10 +361,12 @@ Every color is a token, and every token has a light and a dark value. Tokens mar
 | `ink-soft` | `#262626` | `#D4D4D4` | Hover on `ink` buttons |
 | `ink-muted` | `#5E5E5E` | `#A3A3A3` | Secondary text (light: 5.9:1 on the page, 6.5:1 on white; dark: 5.7:1 on the page, 7.8:1 on panels) |
 | `line` | `ink` at 10% | `ink` at 12% | Table row dividers and input outlines only |
+| `line-strong` | `ink` at 18% | `ink` at 20% | Dividers on the yellow follow-ups panel |
 | `night` | `#0A0A0A` | same | The sidebar and the dashboard's revenue panel |
 | `night-soft` | `#262626` | same | The expected revenue and win rate blocks in the revenue panel, the dark mode switch's track when off |
-| `night-muted` | `#A3A3A3` | same | Labels and axis text on `night` and `night-soft` |
-| `white` | `#FFFFFF` | same | Text on `night`, the "Coming up" badges in the follow-ups panel |
+| `white` | `#FFFFFF` | same | Text on `night` and `night-soft` |
+| `on-night-line`, `on-night-cursor` | white at 10% and 35% | same | The revenue chart's grid lines and hover line |
+| `yellow-tint` | `yellow-300` at 16% | same | The current page in the sidebar |
 | `grey-400` | `#A3A3A3` | `#5E5E5E` | Disabled controls, chart grid lines. Never for text. |
 | `grey-200` | `#D4D4D4` | `#4A4A4A` | The Lost stage, done follow-ups |
 | `grey-100` | `#E8E8E8` | `#3A3A39` | Secondary buttons, the skeleton while loading |
@@ -377,6 +379,8 @@ Every color is a token, and every token has a light and a dark value. Tokens mar
 | `yellow-700` | `#8A6400` | `#FFD21F` | The rare yellow-toned text (5.4:1 on white; 9.9:1 on the dark page, 13.7:1 on dark panels) |
 | `on-yellow` | `#0A0A0A` | same | Text and icons on any yellow fill |
 | `scrim` | `#0A0A0A` at 32% | `#000000` at 60% | Behind side panels and dialogs |
+| `grid` | `grey-400` at 40% | `#5E5E5E` at 60% | Chart axis and grid lines on panels |
+| `shadow`, `shadow-hover`, `shadow-lift`, `shadow-side` | black at 6 to 18% | black at 40 to 60% | Panels, a hovered card, a dragged card or tooltip, the side panel |
 
 Text on fills, light mode:
 
@@ -397,19 +401,19 @@ Text on fills, dark mode:
 | `ink` (near-white) | `on-ink` and `on-ink-accent` (both black) | 18:1 |
 | `grey-200` or `grey-100` | `ink` only, never `ink-muted` | 8 to 10.3:1 |
 
-In both modes, `night` and `night-soft` carry `white`, `yellow-300` or `night-muted` text (at least 6.5:1).
+In both modes, `night` and `night-soft` carry `white`, `yellow-300`, `grey-200` or `grey-400` text (at least 6:1), because they're light surfaces and keep the light values.
 
 Stages, from New to Lost: `yellow-100`, `yellow-200`, `yellow-300`, `yellow-400`, all with `on-yellow` text, then `ink` with `on-ink` text, and `grey-200` with `ink` text (decision 3). Stage badges always show the stage's name.
 
 Contact statuses: lead on `yellow-100`, qualified on `yellow-300`, both with `on-yellow` text, and customer in `ink` with `on-ink` text.
 
 Charts:
-- **Revenue won by month (line):** in the `night` panel, a 3px `yellow-300` line with `yellow-300` points ringed in black, over a flat `yellow-300` area at 14% opacity. The current month's point is larger and labelled with its value. Grid lines are `white` at 10%, and axis labels `night-muted`. It's the same in both modes.
+- **Revenue won by month (line):** in the `night` panel, a 3px `yellow-300` line with `yellow-300` points ringed in black, over a flat `yellow-300` area at 14% opacity. The current month's point is larger and labelled with its value. Grid lines are `on-night-line`, and axis labels `grey-400`. It's the same in both modes.
 - **Deals won by month (bars):** `ink` bars with `ink` value labels above them, and the current month in `yellow-300`. Every bar has its count above it, so the yellow bar needs no contrast against the panel to be read. In dark mode the bars are near-white.
 - **Funnel and pipeline by stage:** the stage fills, each segment labelled in its stage's text color, with 2px gaps in `panel` between segments so neighbouring yellows stay apart.
 - **Two series compared:** `ink` and `yellow-300`.
 - **Grid lines** on panels are `grey-400` at 40%, axis labels `ink-muted`, and the hover band behind a bar `yellow-50`.
-- **Tooltips** are `panel` with `ink` text, so they follow the mode.
+- **Tooltips** are `ink` with `on-ink` text and the figure in `on-ink-accent`, so they flip with the mode: black with white text and a yellow figure in light mode, near-white with black text in dark mode. On the revenue panel they stay black.
 
 ### Shapes and spacing
 
@@ -434,9 +438,9 @@ Charts:
   - a header with the greeting, and under it today's date and how many follow-ups are overdue, such as "Friday 27 November 2026 · 3 follow-ups overdue"
   - a `night` panel, 16px radius, across the full width, the same in both modes:
     - on the left, "Revenue won, past 12 months" in Instrument Serif, the total in 52px `yellow-300` JetBrains Mono, this month's revenue and its change below, and the line chart
-    - on the right, three stacked figure blocks: open pipeline on `yellow-300` with black text, then expected revenue and win rate on `night-soft` with white figures and `night-muted` labels
+    - on the right, three stacked figure blocks: open pipeline on `yellow-300` with black text, then expected revenue and win rate on `night-soft` with white figures and `grey-400` labels
   - then three panels in a row: deals won by month, the sales funnel, and the open pipeline by stage
-  - then follow-ups, in a `yellow-300` panel with `white` "Coming up" badges and `night` "Overdue" badges with `yellow-300` text, the same in both modes, beside recent activity in a `panel`
+  - then follow-ups, in a `yellow-300` panel with white "Coming up" badges and black "Overdue" badges with `yellow-300` text, the same in both modes because it's a light surface, beside recent activity in a `panel`
 - **Tables:** a toolbar with the search box on the left and the Add button on the right, and on Contacts the status chips. Then the table in a `panel`, with:
   - sticky column headings
   - a `yellow-50` tint on hover

@@ -167,3 +167,13 @@ Each phase ends with `npm run check:quick` passing. Phases 1 and 2 also end with
 ### Finished when
 
 `npm run check` passes, and success criteria 1 to 4 in `intent.md` are each met by the tests and files above.
+
+## What changed during the build
+
+- **Light surfaces instead of splitting `ink`.** Phase 1 didn't sort the 46 `var(--ink)` uses into `ink` and `night`. A `light-surface` class in `tokens.css` gives an element and everything inside it the light values again. It's on the sidebar, the revenue panel, the pipeline's summary strip and the follow-ups panel, so those look the same in both modes without per-element overrides. `night`, `night-soft` and `white` are still used for the black backgrounds and their white text. `night-muted` wasn't needed: inside a light surface `grey-400` keeps its light value.
+- **More tokens than listed:** `line-strong`, `grid`, `yellow-tint`, `on-night-line`, `on-night-cursor`, `shadow-hover` and `shadow-side`, for the colors that were written as rgba in components.
+- **The dark values went into `tokens.css` in phase 1.** They have no effect until `<html>` carries `data-theme="dark"`, so light mode still compared as identical.
+- **Tooltips** flip with the mode (`ink` with `on-ink`), as they were black in light mode. The spec said `panel`, and is corrected.
+- **`Column.tsx` needed no change:** `btn-white` was already `panel`.
+- **The `Sidebar` render test** is in `ThemeSwitch.test.tsx`.
+- **VoiceOver** wasn't run by hand. The role, name and on/off state it reads out are covered by the unit and end-to-end tests.

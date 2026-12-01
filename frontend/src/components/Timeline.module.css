@@ -34,6 +34,7 @@
 
 .stageIcon {
   background: var(--yellow-300);
+  color: var(--on-yellow);
 }
 
 .body {
@@ -111,7 +112,7 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(10, 10, 10, 0.32);
+  background: var(--scrim);
   z-index: 60;
 }
 

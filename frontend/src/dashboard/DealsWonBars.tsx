@@ -56,15 +56,18 @@ export function DealsWonBars({
               dataKey="month"
               tickFormatter={(m: string) => monthLabel(m)}
               tick={{
-                fill: "#5E5E5E",
+                fill: "var(--ink-muted)",
                 fontSize: 10,
                 fontFamily: "JetBrains Mono",
               }}
-              axisLine={{ stroke: "rgba(163,163,163,0.4)" }}
+              axisLine={{ stroke: "var(--grid)" }}
               tickLine={false}
               interval={0}
             />
-            <Tooltip content={<CountTooltip />} cursor={{ fill: "#FFF8DB" }} />
+            <Tooltip
+              content={<CountTooltip />}
+              cursor={{ fill: "var(--yellow-50)" }}
+            />
             <Bar
               dataKey="count"
               radius={[4, 4, 0, 0]}
@@ -72,12 +75,15 @@ export function DealsWonBars({
               minPointSize={2}
             >
               {data.map((d, i) => (
-                <Cell key={d.month} fill={i === last ? "#FFD21F" : "#0A0A0A"} />
+                <Cell
+                  key={d.month}
+                  fill={i === last ? "var(--yellow-300)" : "var(--ink)"}
+                />
               ))}
               <LabelList
                 dataKey="count"
                 position="top"
-                fill="#0A0A0A"
+                fill="var(--ink)"
                 fontSize={12}
                 fontWeight={600}
                 fontFamily="JetBrains Mono"

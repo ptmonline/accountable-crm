@@ -155,6 +155,7 @@ button {
 
 .btn-primary {
   background: var(--yellow-300);
+  color: var(--on-yellow);
 }
 
 .btn-primary:hover {
@@ -163,7 +164,7 @@ button {
 
 .btn-dark {
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
 }
 
 .btn-dark:hover {

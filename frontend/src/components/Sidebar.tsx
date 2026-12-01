@@ -1,5 +1,6 @@
 import { NavLink, Link } from "react-router";
 import { Icon, type IconName } from "./Icon";
+import { ThemeSwitch } from "./ThemeSwitch";
 import styles from "./Sidebar.module.css";
 
 const SECTIONS: { to: string; label: string; icon: IconName }[] = [
@@ -12,7 +13,7 @@ const SECTIONS: { to: string; label: string; icon: IconName }[] = [
 
 export function Sidebar() {
   return (
-    <aside className={styles.sidebar}>
+    <aside className={`light-surface ${styles.sidebar}`}>
       <Link
         to="/"
         className={styles.brand}
@@ -39,6 +40,9 @@ export function Sidebar() {
           </NavLink>
         ))}
       </nav>
+      <div className={styles.foot}>
+        <ThemeSwitch />
+      </div>
     </aside>
   );
 }

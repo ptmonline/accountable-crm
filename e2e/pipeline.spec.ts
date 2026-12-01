@@ -1,4 +1,4 @@
-import { allowProblems, test, expect } from "./fixtures";
+import { allowProblems, test, expect, useDarkMode } from "./fixtures";
 import { card, cardNames, column, dollars, dragCard, reseed } from "./helpers";
 
 test.beforeEach(() => reseed());
@@ -184,6 +184,21 @@ test("late cards are black with a Late badge", async ({ page }) => {
   await expect(
     page.getByTestId("deal-card").filter({ hasText: "Late" }),
   ).toHaveCount(4);
+});
+
+test("in dark mode late cards turn near-white with black text", async ({
+  page,
+}) => {
+  await useDarkMode(page);
+  await page.goto("/pipeline");
+  const late = card(page, "Cross-dock expansion");
+  await expect(late).toContainText("Late");
+  await expect(late).toHaveCSS("background-color", "rgb(244, 244, 242)");
+  await expect(late).toHaveCSS("color", "rgb(10, 10, 10)");
+  await expect(card(page, "Records migration")).toHaveCSS(
+    "background-color",
+    "rgb(10, 10, 10)",
+  );
 });
 
 test("cards can be moved with the keyboard", async ({ page }) => {

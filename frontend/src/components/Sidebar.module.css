@@ -2,8 +2,8 @@
   position: fixed;
   inset: 0 auto 0 0;
   width: var(--sidebar-width);
-  background: var(--ink);
-  color: #fff;
+  background: var(--night);
+  color: var(--white);
   padding: 28px 16px;
   display: flex;
   flex-direction: column;
@@ -15,7 +15,7 @@
   align-items: center;
   gap: 10px;
   padding: 0 8px;
-  color: #fff;
+  color: var(--white);
   text-decoration: none;
 }
 
@@ -24,7 +24,7 @@
   height: 30px;
   border-radius: 8px;
   background: var(--yellow-300);
-  color: var(--ink);
+  color: var(--on-yellow);
   display: grid;
   place-items: center;
   font-weight: 700;
@@ -57,19 +57,23 @@
   gap: 12px;
   padding: 10px 12px;
   border-radius: 8px;
-  color: #fff;
+  color: var(--white);
   font-weight: 500;
   text-decoration: none;
 }
 
 .link:hover {
-  background: var(--ink-soft);
+  background: var(--night-soft);
 }
 
 .active,
 .active:hover {
-  background: rgba(255, 210, 31, 0.16);
+  background: var(--yellow-tint);
   color: var(--yellow-300);
+}
+
+.foot {
+  margin-top: auto;
 }
 
 .sidebar :focus-visible {

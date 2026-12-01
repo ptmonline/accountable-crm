@@ -4,12 +4,16 @@ import { FollowUpBadge, LateBadge, StageBadge, StatusBadge } from "./Badges";
 test("a stage badge shows the stage's name on its color", () => {
   render(<StageBadge stage="Won" />);
   const badge = screen.getByText("Won");
-  expect(badge).toHaveStyle({ background: "#0A0A0A", color: "#FFFFFF" });
+  // jsdom can't resolve var(), so read the tokens straight off the style attribute.
+  expect(badge.getAttribute("style")).toContain("var(--stage-won)");
+  expect(badge.getAttribute("style")).toContain("var(--on-ink)");
 });
 
 test("a status badge names the status", () => {
   render(<StatusBadge status="customer" />);
-  expect(screen.getByText("Customer")).toBeInTheDocument();
+  const badge = screen.getByText("Customer");
+  expect(badge.getAttribute("style")).toContain("var(--ink)");
+  expect(badge.getAttribute("style")).toContain("var(--on-ink)");
 });
 
 test("late carries a word, not just a color", () => {
