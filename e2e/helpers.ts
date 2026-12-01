@@ -22,30 +22,47 @@ export function fromToday(days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-export const column = (page: Page, stage: string) => page.getByRole("region", { name: `${stage} column` });
-export const card = (page: Page, name: string) => page.getByTestId("deal-card").filter({ hasText: name });
+export const column = (page: Page, stage: string) =>
+  page.getByRole("region", { name: `${stage} column` });
+export const card = (page: Page, name: string) =>
+  page.getByTestId("deal-card").filter({ hasText: name });
 
 export async function cardNames(page: Page, stage: string): Promise<string[]> {
-  return column(page, stage).getByTestId("deal-card").locator("p:first-child").allTextContents();
+  return column(page, stage)
+    .getByTestId("deal-card")
+    .locator("p:first-child")
+    .allTextContents();
 }
 
 /**
  * Drags a card with the mouse in small steps (dnd-kit needs several moves to start and
  * track a drag). `where` is "above" or "below" the target card, or "into" a column.
  */
-export async function dragCard(page: Page, source: Locator, target: Locator, where: "above" | "below" | "into" = "above"): Promise<void> {
+export async function dragCard(
+  page: Page,
+  source: Locator,
+  target: Locator,
+  where: "above" | "below" | "into" = "above",
+): Promise<void> {
   const from = (await source.boundingBox())!;
   const to = (await target.boundingBox())!;
   const startX = from.x + from.width / 2;
   const startY = from.y + 20;
   const endX = to.x + to.width / 2;
-  const endY = where === "above" ? to.y + 6 : where === "below" ? to.y + to.height - 6 : to.y + to.height / 2;
+  const endY =
+    where === "above"
+      ? to.y + 6
+      : where === "below"
+        ? to.y + to.height - 6
+        : to.y + to.height / 2;
   await page.mouse.move(startX, startY);
   await page.mouse.down();
   await page.mouse.move(startX + 4, startY + 4, { steps: 4 });
   await page.mouse.move(endX, endY, { steps: 20 });
   await page.waitForTimeout(150);
-  await page.mouse.move(endX, endY + (where === "below" ? 2 : -2), { steps: 3 });
+  await page.mouse.move(endX, endY + (where === "below" ? 2 : -2), {
+    steps: 3,
+  });
   await page.waitForTimeout(150);
   await page.mouse.up();
 }

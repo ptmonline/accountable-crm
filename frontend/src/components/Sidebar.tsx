@@ -13,7 +13,11 @@ const SECTIONS: { to: string; label: string; icon: IconName }[] = [
 export function Sidebar() {
   return (
     <aside className={styles.sidebar}>
-      <Link to="/" className={styles.brand} aria-label="Accountable, go to the dashboard">
+      <Link
+        to="/"
+        className={styles.brand}
+        aria-label="Accountable, go to the dashboard"
+      >
         <span className={styles.mark} aria-hidden="true">
           A
         </span>
@@ -26,7 +30,9 @@ export function Sidebar() {
             key={s.to}
             to={s.to}
             end={s.to === "/"}
-            className={({ isActive }) => `${styles.link} ${isActive ? styles.active : ""}`}
+            className={({ isActive }) =>
+              `${styles.link} ${isActive ? styles.active : ""}`
+            }
           >
             <Icon name={s.icon} />
             {s.label}

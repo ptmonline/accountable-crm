@@ -14,12 +14,20 @@ def _deal(conn, **values):
 
 def test_stage_change_sets_the_stages_usual_probability(conn):
     deal = _deal(conn, stage="Qualified", probability=33)
-    assert apply_stage_change(conn, deal, {"stage": "Proposal"}) == {"stage": "Proposal", "probability": 50}
+    assert apply_stage_change(conn, deal, {"stage": "Proposal"}) == {
+        "stage": "Proposal",
+        "probability": 50,
+    }
 
 
 def test_stage_and_probability_changed_together_keeps_the_typed_probability(conn):
     deal = _deal(conn, stage="Qualified")
-    assert apply_stage_change(conn, deal, {"stage": "Proposal", "probability": 60})["probability"] == 60
+    assert (
+        apply_stage_change(conn, deal, {"stage": "Proposal", "probability": 60})[
+            "probability"
+        ]
+        == 60
+    )
 
 
 def test_won_and_lost_set_the_close_date_to_today(conn):
@@ -32,7 +40,9 @@ def test_won_and_lost_set_the_close_date_to_today(conn):
 
 def test_a_typed_close_date_wins_when_closing(conn):
     deal = _deal(conn, stage="Negotiation")
-    changes = apply_stage_change(conn, deal, {"stage": "Won", "close_date": d("2026-11-20")})
+    changes = apply_stage_change(
+        conn, deal, {"stage": "Won", "close_date": d("2026-11-20")}
+    )
     assert changes["close_date"] == d("2026-11-20")
 
 
@@ -48,12 +58,22 @@ def test_every_change_writes_one_stage_change_entry(conn):
     apply_stage_change(conn, deal, {"stage": "Negotiation"})
     entries = conn.execute(select(stage_changes)).all()
     assert len(entries) == 1
-    assert (entries[0].deal_id, entries[0].from_stage, entries[0].to_stage) == (deal["id"], "Proposal", "Negotiation")
+    assert (entries[0].deal_id, entries[0].from_stage, entries[0].to_stage) == (
+        deal["id"],
+        "Proposal",
+        "Negotiation",
+    )
     assert entries[0].changed_at.date() == TODAY
 
 
 def test_saving_without_a_stage_change_writes_none(conn):
     deal = _deal(conn, stage="Proposal")
-    assert apply_stage_change(conn, deal, {"name": "Renamed", "value": 5}) == {"name": "Renamed", "value": 5}
-    assert apply_stage_change(conn, deal, {"stage": "Proposal", "value": 5}) == {"stage": "Proposal", "value": 5}
+    assert apply_stage_change(conn, deal, {"name": "Renamed", "value": 5}) == {
+        "name": "Renamed",
+        "value": 5,
+    }
+    assert apply_stage_change(conn, deal, {"stage": "Proposal", "value": 5}) == {
+        "stage": "Proposal",
+        "value": 5,
+    }
     assert count(conn, stage_changes) == 0

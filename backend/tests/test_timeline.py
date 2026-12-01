@@ -1,7 +1,13 @@
 from datetime import datetime
 
 from backend.services.timeline import contact_timeline, deal_timeline
-from backend.tests.factories import make_activity, make_contact, make_deal, make_org, make_stage_change
+from backend.tests.factories import (
+    make_activity,
+    make_contact,
+    make_deal,
+    make_org,
+    make_stage_change,
+)
 
 
 def _setup(conn):
@@ -11,13 +17,29 @@ def _setup(conn):
     ids = {
         "ada": ada,
         "deal": deal,
-        "old_call": make_activity(conn, contact_id=ada, type="call", occurred_at=datetime(2026, 11, 1, 10, 0)),
-        "shared": make_activity(conn, contact_id=ada, deal_id=deal, type="email", occurred_at=datetime(2026, 11, 20, 9, 0)),
-        "deal_note": make_activity(conn, deal_id=deal, occurred_at=datetime(2026, 11, 10, 9, 0)),
-        "move_1": make_stage_change(conn, deal, "New", "Proposal", datetime(2026, 11, 5, 12, 0)),
-        "move_2": make_stage_change(conn, deal, "Proposal", "Negotiation", datetime(2026, 11, 25, 16, 30)),
+        "old_call": make_activity(
+            conn, contact_id=ada, type="call", occurred_at=datetime(2026, 11, 1, 10, 0)
+        ),
+        "shared": make_activity(
+            conn,
+            contact_id=ada,
+            deal_id=deal,
+            type="email",
+            occurred_at=datetime(2026, 11, 20, 9, 0),
+        ),
+        "deal_note": make_activity(
+            conn, deal_id=deal, occurred_at=datetime(2026, 11, 10, 9, 0)
+        ),
+        "move_1": make_stage_change(
+            conn, deal, "New", "Proposal", datetime(2026, 11, 5, 12, 0)
+        ),
+        "move_2": make_stage_change(
+            conn, deal, "Proposal", "Negotiation", datetime(2026, 11, 25, 16, 30)
+        ),
         # Same time as the shared email: the newer id comes first.
-        "same_time": make_activity(conn, deal_id=deal, occurred_at=datetime(2026, 11, 20, 9, 0)),
+        "same_time": make_activity(
+            conn, deal_id=deal, occurred_at=datetime(2026, 11, 20, 9, 0)
+        ),
     }
     return ids
 
@@ -38,8 +60,14 @@ def test_deal_timeline_merges_activities_and_stage_changes_newest_first(conn):
 
 def test_an_activity_linked_to_both_shows_on_both_with_the_other_record(conn):
     ids = _setup(conn)
-    on_contact = [i for i in contact_timeline(conn, ids["ada"]) if i["id"] == ids["shared"]][0]
-    on_deal = [i for i in deal_timeline(conn, ids["deal"]) if i["kind"] == "activity" and i["id"] == ids["shared"]][0]
+    on_contact = next(
+        i for i in contact_timeline(conn, ids["ada"]) if i["id"] == ids["shared"]
+    )
+    on_deal = next(
+        i
+        for i in deal_timeline(conn, ids["deal"])
+        if i["kind"] == "activity" and i["id"] == ids["shared"]
+    )
     assert on_contact["deal_name"] == "Deal" and on_deal["contact_name"] == "Ada"
 
 

@@ -23,7 +23,9 @@ export function OrganizationsPage() {
   const organizations = useOrganizations();
   const navigate = useNavigate();
   const toast = useToast();
-  const [form, setForm] = useState<{ organization?: Organization } | null>(null);
+  const [form, setForm] = useState<{ organization?: Organization } | null>(
+    null,
+  );
   const [deleting, setDeleting] = useState<Organization | null>(null);
 
   const columns = useMemo<Column<Organization>[]>(
@@ -33,7 +35,11 @@ export function OrganizationsPage() {
         header: "Name",
         value: (o) => o.name,
         cell: (o) => (
-          <Link to={`/organizations/${o.id}`} className={styles.nameCell} onClick={(e) => e.stopPropagation()}>
+          <Link
+            to={`/organizations/${o.id}`}
+            className={styles.nameCell}
+            onClick={(e) => e.stopPropagation()}
+          >
             {o.name}
           </Link>
         ),
@@ -45,13 +51,31 @@ export function OrganizationsPage() {
         value: (o) => (o.website ? websiteLabel(o.website) : null),
         cell: (o) =>
           o.website && (
-            <a className="link" href={websiteHref(o.website)} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
+            <a
+              className="link"
+              href={websiteHref(o.website)}
+              target="_blank"
+              rel="noreferrer"
+              onClick={(e) => e.stopPropagation()}
+            >
               {websiteLabel(o.website)}
             </a>
           ),
       },
-      { id: "contacts", header: "Contacts", value: (o) => o.contact_count, cell: (o) => number(o.contact_count), numeric: true },
-      { id: "deals", header: "Open deals", value: (o) => o.open_deal_count, cell: (o) => number(o.open_deal_count), numeric: true },
+      {
+        id: "contacts",
+        header: "Contacts",
+        value: (o) => o.contact_count,
+        cell: (o) => number(o.contact_count),
+        numeric: true,
+      },
+      {
+        id: "deals",
+        header: "Open deals",
+        value: (o) => o.open_deal_count,
+        cell: (o) => number(o.open_deal_count),
+        numeric: true,
+      },
       {
         id: "pipeline",
         header: "Open pipeline",
@@ -66,9 +90,16 @@ export function OrganizationsPage() {
 
   return (
     <>
-      <PageHeader title="Organizations" subtitle="The companies you do business with" />
+      <PageHeader
+        title="Organizations"
+        subtitle="The companies you do business with"
+      />
       {organizations.isPending && <div className="skeleton" />}
-      {organizations.isError && <p className="empty">Couldn't load the organizations. Is the server running?</p>}
+      {organizations.isError && (
+        <p className="empty">
+          Couldn't load the organizations. Is the server running?
+        </p>
+      )}
       {organizations.data && (
         <DataTable
           rows={organizations.data}
@@ -81,7 +112,11 @@ export function OrganizationsPage() {
           onAdd={() => setForm({})}
           emptyText="No organizations yet. Add the first company you work with."
           actions={(o) => [
-            { label: "Edit", icon: "edit", onSelect: () => setForm({ organization: o }) },
+            {
+              label: "Edit",
+              icon: "edit",
+              onSelect: () => setForm({ organization: o }),
+            },
             { label: "Delete", icon: "trash", onSelect: () => setDeleting(o) },
           ]}
         />
@@ -89,14 +124,22 @@ export function OrganizationsPage() {
       <SidePanel
         open={form !== null}
         onOpenChange={(open) => !open && setForm(null)}
-        title={form?.organization ? `Edit ${form.organization.name}` : "Add organization"}
+        title={
+          form?.organization
+            ? `Edit ${form.organization.name}`
+            : "Add organization"
+        }
       >
         {form && (
           <OrganizationForm
             organization={form.organization}
             onDone={(saved) => {
               setForm(null);
-              toast(form.organization ? `Saved ${saved.name}.` : `Added ${saved.name}.`);
+              toast(
+                form.organization
+                  ? `Saved ${saved.name}.`
+                  : `Added ${saved.name}.`,
+              );
             }}
             onCancel={() => setForm(null)}
           />

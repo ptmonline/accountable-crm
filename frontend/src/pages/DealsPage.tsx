@@ -38,13 +38,25 @@ export function DealsPage() {
         header: "Name",
         value: (d) => d.name,
         cell: (d) => (
-          <Link to={`/deals/${d.id}`} className={styles.nameCell} onClick={(e) => e.stopPropagation()}>
+          <Link
+            to={`/deals/${d.id}`}
+            className={styles.nameCell}
+            onClick={(e) => e.stopPropagation()}
+          >
             {d.name}
           </Link>
         ),
       },
-      { id: "organization", header: "Organization", value: (d) => d.organization_name },
-      { id: "contact", header: "Main contact", value: (d) => d.main_contact_name },
+      {
+        id: "organization",
+        header: "Organization",
+        value: (d) => d.organization_name,
+      },
+      {
+        id: "contact",
+        header: "Main contact",
+        value: (d) => d.main_contact_name,
+      },
       {
         id: "stage",
         header: "Stage",
@@ -53,8 +65,21 @@ export function DealsPage() {
         cell: (d) => <StageBadge stage={d.stage} />,
         numeric: false,
       },
-      { id: "value", header: "Value", value: (d) => d.value, cell: (d) => money(d.value), searchText: (d) => money(d.value), numeric: true },
-      { id: "probability", header: "Probability", value: (d) => d.probability, cell: (d) => `${d.probability}%`, numeric: true },
+      {
+        id: "value",
+        header: "Value",
+        value: (d) => d.value,
+        cell: (d) => money(d.value),
+        searchText: (d) => money(d.value),
+        numeric: true,
+      },
+      {
+        id: "probability",
+        header: "Probability",
+        value: (d) => d.probability,
+        cell: (d) => `${d.probability}%`,
+        numeric: true,
+      },
       {
         id: "expected",
         header: "Expected revenue",
@@ -67,7 +92,8 @@ export function DealsPage() {
         header: "Close date",
         value: (d) => d.close_date,
         cell: (d) => <CloseDate deal={d} />,
-        searchText: (d) => `${formatDate(d.close_date)}${d.is_late ? " late" : ""}`,
+        searchText: (d) =>
+          `${formatDate(d.close_date)}${d.is_late ? " late" : ""}`,
         numeric: true,
       },
     ],
@@ -76,9 +102,14 @@ export function DealsPage() {
 
   return (
     <>
-      <PageHeader title="Deals" subtitle="Every potential sale, open and closed" />
+      <PageHeader
+        title="Deals"
+        subtitle="Every potential sale, open and closed"
+      />
       {deals.isPending && <div className="skeleton" />}
-      {deals.isError && <p className="empty">Couldn't load the deals. Is the server running?</p>}
+      {deals.isError && (
+        <p className="empty">Couldn't load the deals. Is the server running?</p>
+      )}
       {deals.data && (
         <DataTable
           rows={deals.data}
@@ -91,24 +122,42 @@ export function DealsPage() {
           onAdd={() => setForm({})}
           emptyText="No deals yet. Add one to start the pipeline."
           actions={(d) => [
-            { label: "Edit", icon: "edit", onSelect: () => setForm({ deal: d }) },
+            {
+              label: "Edit",
+              icon: "edit",
+              onSelect: () => setForm({ deal: d }),
+            },
             { label: "Delete", icon: "trash", onSelect: () => setDeleting(d) },
           ]}
         />
       )}
-      <SidePanel open={form !== null} onOpenChange={(open) => !open && setForm(null)} title={form?.deal ? `Edit ${form.deal.name}` : "Add deal"}>
+      <SidePanel
+        open={form !== null}
+        onOpenChange={(open) => !open && setForm(null)}
+        title={form?.deal ? `Edit ${form.deal.name}` : "Add deal"}
+      >
         {form && (
           <DealForm
             deal={form.deal}
             onDone={(saved) => {
               setForm(null);
-              toast(form.deal ? `Saved ${saved.name}.` : `Added ${saved.name}.`);
+              toast(
+                form.deal ? `Saved ${saved.name}.` : `Added ${saved.name}.`,
+              );
             }}
             onCancel={() => setForm(null)}
           />
         )}
       </SidePanel>
-      {deleting && <ConfirmDelete kind="deals" id={deleting.id} name={deleting.name} open onOpenChange={(open) => !open && setDeleting(null)} />}
+      {deleting && (
+        <ConfirmDelete
+          kind="deals"
+          id={deleting.id}
+          name={deleting.name}
+          open
+          onOpenChange={(open) => !open && setDeleting(null)}
+        />
+      )}
     </>
   );
 }

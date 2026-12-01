@@ -25,7 +25,11 @@ export function SidePanel({
           <div className={styles.head}>
             <div>
               <Dialog.Title className={styles.title}>{title}</Dialog.Title>
-              {description && <Dialog.Description className={styles.description}>{description}</Dialog.Description>}
+              {description && (
+                <Dialog.Description className={styles.description}>
+                  {description}
+                </Dialog.Description>
+              )}
             </div>
             <Dialog.Close className="icon-btn" aria-label="Close">
               <Icon name="close" />

@@ -1,5 +1,8 @@
 import { useDroppable } from "@dnd-kit/core";
-import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import {
+  SortableContext,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import type { Deal } from "../api/types";
 import { Icon } from "../components/Icon";
 import { money } from "../lib/format";
@@ -25,7 +28,12 @@ export function Column({
   const { setNodeRef, isOver } = useDroppable({ id: columnId(stage) });
   const colors = STAGE_COLORS[stage];
   return (
-    <section ref={setNodeRef} className={styles.column} aria-label={`${stage} column`} data-stage={stage}>
+    <section
+      ref={setNodeRef}
+      className={styles.column}
+      aria-label={`${stage} column`}
+      data-stage={stage}
+    >
       <header
         className={`${styles.columnHead} ${stage === "Won" ? styles.wonHead : ""}`}
         style={{ background: colors.fill, color: colors.text }}
@@ -33,26 +41,46 @@ export function Column({
       >
         <h2 className={styles.columnTitle}>
           {stage}
-          <span className={styles.columnCount} aria-label={`${totals.count} deals`}>
+          <span
+            className={styles.columnCount}
+            aria-label={`${totals.count} deals`}
+          >
             {totals.count}
           </span>
         </h2>
-        <span className={styles.columnValue} data-testid={`column-value-${stage}`}>
+        <span
+          className={styles.columnValue}
+          data-testid={`column-value-${stage}`}
+        >
           {money(totals.value)}
         </span>
-        <span className={styles.columnExpected} data-testid={`column-expected-${stage}`}>
+        <span
+          className={styles.columnExpected}
+          data-testid={`column-expected-${stage}`}
+        >
           {money(totals.expected)} expected
         </span>
       </header>
-      <SortableContext id={columnId(stage)} items={deals.map((d) => d.id)} strategy={verticalListSortingStrategy}>
-        <div className={`${styles.cards} ${isOver && deals.length === 0 ? styles.cardsOver : ""}`}>
+      <SortableContext
+        id={columnId(stage)}
+        items={deals.map((d) => d.id)}
+        strategy={verticalListSortingStrategy}
+      >
+        <div
+          className={`${styles.cards} ${isOver && deals.length === 0 ? styles.cardsOver : ""}`}
+        >
           {deals.map((deal) => (
             <DealCard key={deal.id} deal={deal} onOpen={onOpen} />
           ))}
         </div>
       </SortableContext>
       {isOpen(stage) && (
-        <button type="button" className={`btn btn-white ${styles.add}`} onClick={() => onAdd(stage)} aria-label={`Add deal in ${stage}`}>
+        <button
+          type="button"
+          className={`btn btn-white ${styles.add}`}
+          onClick={() => onAdd(stage)}
+          aria-label={`Add deal in ${stage}`}
+        >
           <Icon name="plus" />
           Add deal
         </button>

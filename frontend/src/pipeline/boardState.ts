@@ -1,6 +1,15 @@
 /** The board's order and totals, kept apart from the screen so they can be tested on their own. */
 import type { Deal, Pipeline } from "../api/types";
-import { OPEN_STAGES, STAGES, USUAL_PROBABILITY, expectedRevenue, isOpen, totals, type Stage, type Totals } from "../lib/stages";
+import {
+  OPEN_STAGES,
+  STAGES,
+  USUAL_PROBABILITY,
+  expectedRevenue,
+  isOpen,
+  totals,
+  type Stage,
+  type Totals,
+} from "../lib/stages";
 
 export type Columns = Record<Stage, Deal[]>;
 
@@ -12,8 +21,11 @@ export interface MoveRequest {
 }
 
 export function toColumns(pipeline: Pipeline): Columns {
-  const columns = Object.fromEntries(STAGES.map((s) => [s, [] as Deal[]])) as Columns;
-  for (const column of pipeline.columns) columns[column.stage] = [...column.deals];
+  const columns = Object.fromEntries(
+    STAGES.map((s) => [s, [] as Deal[]]),
+  ) as Columns;
+  for (const column of pipeline.columns)
+    columns[column.stage] = [...column.deals];
   return columns;
 }
 
@@ -22,7 +34,12 @@ export function findStage(columns: Columns, id: number): Stage | undefined {
 }
 
 /** Puts a card at `index` in `stage`, taking it out of wherever it was. Changes nothing else. */
-export function placeCard(columns: Columns, id: number, stage: Stage, index: number): Columns {
+export function placeCard(
+  columns: Columns,
+  id: number,
+  stage: Stage,
+  index: number,
+): Columns {
   const from = findStage(columns, id);
   if (!from) return columns;
   const deal = columns[from].find((d) => d.id === id)!;
@@ -37,7 +54,8 @@ export function placeCard(columns: Columns, id: number, stage: Stage, index: num
 export function withStage(deal: Deal, stage: Stage, today: string): Deal {
   if (deal.stage === stage) return deal;
   const probability = USUAL_PROBABILITY[stage];
-  const close_date = stage === "Won" || stage === "Lost" ? today : deal.close_date;
+  const close_date =
+    stage === "Won" || stage === "Lost" ? today : deal.close_date;
   return {
     ...deal,
     stage,
@@ -53,7 +71,12 @@ export function withStage(deal: Deal, stage: Stage, today: string): Deal {
  * applies the stage rules to the moved card and works out its neighbours for the backend.
  * Returns null when the card ended where it started.
  */
-export function finishMove(before: Columns, after: Columns, id: number, today: string): { columns: Columns; request: MoveRequest } | null {
+export function finishMove(
+  before: Columns,
+  after: Columns,
+  id: number,
+  today: string,
+): { columns: Columns; request: MoveRequest } | null {
   const fromStage = findStage(before, id);
   const toStage = findStage(after, id);
   if (!fromStage || !toStage) return null;
@@ -63,7 +86,10 @@ export function finishMove(before: Columns, after: Columns, id: number, today: s
   if (fromStage === toStage && fromIndex === index) return null;
 
   const moved = withStage(column[index], toStage, today);
-  const columns = { ...after, [toStage]: column.map((d) => (d.id === id ? moved : d)) };
+  const columns = {
+    ...after,
+    [toStage]: column.map((d) => (d.id === id ? moved : d)),
+  };
   return {
     columns,
     request: {
@@ -76,7 +102,9 @@ export function finishMove(before: Columns, after: Columns, id: number, today: s
 }
 
 export function columnTotals(columns: Columns): Record<Stage, Totals> {
-  return Object.fromEntries(STAGES.map((s) => [s, totals(columns[s])])) as Record<Stage, Totals>;
+  return Object.fromEntries(
+    STAGES.map((s) => [s, totals(columns[s])]),
+  ) as Record<Stage, Totals>;
 }
 
 /** The board's header counts open deals only (decision 7). */

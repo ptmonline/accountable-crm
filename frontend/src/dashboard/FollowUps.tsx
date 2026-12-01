@@ -7,7 +7,15 @@ import { useToast } from "../components/Toast";
 import { formatDayMonth } from "../lib/format";
 import styles from "./Dashboard.module.css";
 
-function Row({ item, today, onDone }: { item: Activity; today: string; onDone: (item: Activity) => void }) {
+function Row({
+  item,
+  today,
+  onDone,
+}: {
+  item: Activity;
+  today: string;
+  onDone: (item: Activity) => void;
+}) {
   const overdue = item.follow_up_date! < today;
   const isToday = item.follow_up_date === today;
   return (
@@ -40,14 +48,22 @@ function Row({ item, today, onDone }: { item: Activity; today: string; onDone: (
           {formatDayMonth(item.follow_up_date!)} · Overdue
         </span>
       ) : (
-        <span className={`${styles.due} ${isToday ? styles.dueToday : ""}`}>{isToday ? "Today" : formatDayMonth(item.follow_up_date!)}</span>
+        <span className={`${styles.due} ${isToday ? styles.dueToday : ""}`}>
+          {isToday ? "Today" : formatDayMonth(item.follow_up_date!)}
+        </span>
       )}
     </li>
   );
 }
 
 /** Open follow-ups in the yellow panel: Overdue, then Coming up. Ticking one marks it done. */
-export function FollowUps({ data, today }: { data: Dashboard["follow_ups"]; today: string }) {
+export function FollowUps({
+  data,
+  today,
+}: {
+  data: Dashboard["follow_ups"];
+  today: string;
+}) {
   const update = useUpdateActivity();
   const toast = useToast();
   const [doneIds, setDoneIds] = useState<Set<number>>(new Set());
@@ -73,11 +89,16 @@ export function FollowUps({ data, today }: { data: Dashboard["follow_ups"]; toda
   const comingUp = data.coming_up.filter((i) => !doneIds.has(i.id));
 
   return (
-    <section className={`panel ${styles.followUps}`} aria-labelledby="follow-ups-heading">
+    <section
+      className={`panel ${styles.followUps}`}
+      aria-labelledby="follow-ups-heading"
+    >
       <h2 className="panel-title" id="follow-ups-heading">
         Follow-ups
       </h2>
-      <p className={`panel-subtitle ${styles.followUpsSubtitle}`}>Tick one to mark it done</p>
+      <p className={`panel-subtitle ${styles.followUpsSubtitle}`}>
+        Tick one to mark it done
+      </p>
 
       <h3 className={styles.group} id="overdue-heading">
         Overdue <span className={styles.groupCount}>{overdue.length}</span>

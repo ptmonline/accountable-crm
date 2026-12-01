@@ -2,7 +2,9 @@
 
 Each record has a Patch model, where every field is optional (PATCH takes only the fields
 that change), and a Create model that makes the required fields required. Required fields
-can't be cleared with null or a blank string.
+can't be cleared with null or a blank string. Both share a base holding the fields that are
+optional either way and the validators; the fields whose type differs are declared on each
+model, so the base's validators for them skip the check that the field exists.
 """
 
 import re
@@ -73,49 +75,60 @@ class _Model(BaseModel):
 # --- Organizations ---------------------------------------------------------------------------
 
 
-class OrganizationPatch(_Model):
-    name: str | None = None
+class _OrganizationFields(_Model):
     website: str | None = None
     industry: str | None = None
     notes: str | None = None
 
-    @field_validator("name", "website", "industry", "notes", mode="before")
+    @field_validator(
+        "name", "website", "industry", "notes", mode="before", check_fields=False
+    )
     @classmethod
     def _trim(cls, value: Any) -> Any:
         return _clean(value)
 
-    @field_validator("name")
+    @field_validator("name", check_fields=False)
     @classmethod
     def _name_required(cls, value: str | None) -> str:
         return _require(value, "name")
 
 
-class OrganizationCreate(OrganizationPatch):
+class OrganizationPatch(_OrganizationFields):
+    name: str | None = None
+
+
+class OrganizationCreate(_OrganizationFields):
     name: str
 
 
 # --- Contacts --------------------------------------------------------------------------------
 
 
-class ContactPatch(_Model):
-    name: str | None = None
+class _ContactFields(_Model):
     email: str | None = None
     phone: str | None = None
     job_title: str | None = None
     organization_id: int | None = None
-    status: Status | None = None
 
-    @field_validator("name", "email", "phone", "job_title", "status", mode="before")
+    @field_validator(
+        "name",
+        "email",
+        "phone",
+        "job_title",
+        "status",
+        mode="before",
+        check_fields=False,
+    )
     @classmethod
     def _trim(cls, value: Any) -> Any:
         return _clean(value)
 
-    @field_validator("name")
+    @field_validator("name", check_fields=False)
     @classmethod
     def _name_required(cls, value: str | None) -> str:
         return _require(value, "name")
 
-    @field_validator("status")
+    @field_validator("status", check_fields=False)
     @classmethod
     def _status_required(cls, value: str | None) -> str:
         return _require(value, "status")
@@ -128,7 +141,12 @@ class ContactPatch(_Model):
         return value
 
 
-class ContactCreate(ContactPatch):
+class ContactPatch(_ContactFields):
+    name: str | None = None
+    status: Status | None = None
+
+
+class ContactCreate(_ContactFields):
     name: str
     status: Status = "lead"
 
@@ -136,16 +154,12 @@ class ContactCreate(ContactPatch):
 # --- Deals -----------------------------------------------------------------------------------
 
 
-class DealPatch(_Model):
-    name: str | None = None
-    organization_id: int | None = None
+class _DealFields(_Model):
     main_contact_id: int | None = None
-    stage: Stage | None = None
-    value: int | None = Field(default=None, ge=0)
     probability: int | None = Field(default=None, ge=0, le=100)
     close_date: date | None = None
 
-    @field_validator("name", "stage", mode="before")
+    @field_validator("name", "stage", mode="before", check_fields=False)
     @classmethod
     def _trim(cls, value: Any) -> Any:
         return _clean(value)
@@ -155,9 +169,9 @@ class DealPatch(_Model):
     def _blank_is_none(cls, value: Any) -> Any:
         return _clean(value)
 
-    @field_validator("name", "organization_id", "stage", "value")
+    @field_validator("name", "organization_id", "stage", "value", check_fields=False)
     @classmethod
-    def _required(cls, value: Any, info) -> Any:  # noqa: ANN001
+    def _required(cls, value: Any, info) -> Any:
         return _require(value, info.field_name)
 
     @field_validator("probability")
@@ -168,7 +182,14 @@ class DealPatch(_Model):
         return value
 
 
-class DealCreate(DealPatch):
+class DealPatch(_DealFields):
+    name: str | None = None
+    organization_id: int | None = None
+    stage: Stage | None = None
+    value: int | None = Field(default=None, ge=0)
+
+
+class DealCreate(_DealFields):
     name: str
     organization_id: int
     stage: Stage
@@ -184,23 +205,30 @@ class DealMove(_Model):
 # --- Activities ------------------------------------------------------------------------------
 
 
-class ActivityPatch(_Model):
-    type: ActivityType | None = None
+class _ActivityFields(_Model):
     contact_id: int | None = None
     deal_id: int | None = None
-    description: str | None = None
     occurred_at: datetime | None = None
     follow_up_date: date | None = None
     done: bool | None = None
 
-    @field_validator("type", "description", "contact_id", "deal_id", "follow_up_date", "occurred_at", mode="before")
+    @field_validator(
+        "type",
+        "description",
+        "contact_id",
+        "deal_id",
+        "follow_up_date",
+        "occurred_at",
+        mode="before",
+        check_fields=False,
+    )
     @classmethod
     def _trim(cls, value: Any) -> Any:
         return _clean(value)
 
-    @field_validator("type", "description", "occurred_at")
+    @field_validator("type", "description", "occurred_at", check_fields=False)
     @classmethod
-    def _required(cls, value: Any, info) -> Any:  # noqa: ANN001
+    def _required(cls, value: Any, info) -> Any:
         return _require(value, info.field_name)
 
     @field_validator("occurred_at")
@@ -216,7 +244,12 @@ class ActivityPatch(_Model):
         return bool(value)
 
 
-class ActivityCreate(ActivityPatch):
+class ActivityPatch(_ActivityFields):
+    type: ActivityType | None = None
+    description: str | None = None
+
+
+class ActivityCreate(_ActivityFields):
     type: ActivityType
     description: str
 

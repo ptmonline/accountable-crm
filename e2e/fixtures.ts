@@ -4,26 +4,31 @@ import AxeBuilder from "@axe-core/playwright";
 /**
  * Every test fails on a console error, an uncaught page error,
  * or a request to any host other than this computer.
+ * Tests that cause an error on purpose take `problems` and drop it with allowProblems.
  */
 export const test = base.extend<{ problems: string[] }>({
-  problems: async ({}, use) => {
-    await use([]);
-  },
-  page: async ({ page, problems }, use) => {
-    page.on("console", (message) => {
-      if (message.type() === "error") problems.push(`console error: ${message.text()}`);
-    });
-    page.on("pageerror", (error) => problems.push(`page error: ${error.message}`));
-    await page.route(
-      (url) => !["127.0.0.1", "localhost"].includes(url.hostname),
-      async (route) => {
-        problems.push(`outside request: ${route.request().url()}`);
-        await route.abort();
-      },
-    );
-    await use(page);
-    expect(problems, "console errors or outside requests").toEqual([]);
-  },
+  problems: [
+    async ({ page }, use) => {
+      const problems: string[] = [];
+      page.on("console", (message) => {
+        if (message.type() === "error")
+          problems.push(`console error: ${message.text()}`);
+      });
+      page.on("pageerror", (error) =>
+        problems.push(`page error: ${error.message}`),
+      );
+      await page.route(
+        (url) => !["127.0.0.1", "localhost"].includes(url.hostname),
+        async (route) => {
+          problems.push(`outside request: ${route.request().url()}`);
+          await route.abort();
+        },
+      );
+      await use(problems);
+      expect(problems, "console errors or outside requests").toEqual([]);
+    },
+    { auto: true },
+  ],
 });
 
 export { expect };
@@ -36,7 +41,11 @@ export function allowProblems(problems: string[], pattern: RegExp): void {
 
 /** Checks the page's color contrast with axe. */
 export async function expectNoContrastFailures(page: Page): Promise<void> {
-  const results = await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze();
-  const failures = results.violations.flatMap((v) => v.nodes.map((n) => `${n.target.join(" ")}: ${n.failureSummary}`));
+  const results = await new AxeBuilder({ page })
+    .withRules(["color-contrast"])
+    .analyze();
+  const failures = results.violations.flatMap((v) =>
+    v.nodes.map((n) => `${n.target.join(" ")}: ${n.failureSummary}`),
+  );
   expect(failures, "color-contrast failures").toEqual([]);
 }

@@ -16,7 +16,11 @@ import styles from "./App.module.css";
 export function makeQueryClient() {
   return new QueryClient({
     defaultOptions: {
-      queries: { retry: (count, error) => count < 1 && (error as { status?: number }).status !== 404, refetchOnWindowFocus: true },
+      queries: {
+        retry: (count, error) =>
+          count < 1 && (error as { status?: number }).status !== 404,
+        refetchOnWindowFocus: true,
+      },
     },
   });
 }

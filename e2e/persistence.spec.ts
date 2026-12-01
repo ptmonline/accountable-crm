@@ -9,14 +9,20 @@ const RESTART_URL = "http://127.0.0.1:8002";
 
 test.beforeAll(() => reseed());
 test.afterAll(() => {
-  for (const suffix of ["", "-journal"]) rmSync(resolve(ROOT, RESTART_DB + suffix), { force: true });
+  for (const suffix of ["", "-journal"])
+    rmSync(resolve(ROOT, RESTART_DB + suffix), { force: true });
 });
 
 /** Starts a backend of the test's own on port 8002 and waits until it answers. */
 async function startBackend(): Promise<ChildProcess> {
   const child = spawn("node", ["scripts/run-backend.mjs"], {
     cwd: ROOT,
-    env: { ...process.env, ACCOUNTABLE_PORT: "8002", ACCOUNTABLE_DB: RESTART_DB, ACCOUNTABLE_TODAY: TODAY },
+    env: {
+      ...process.env,
+      ACCOUNTABLE_PORT: "8002",
+      ACCOUNTABLE_DB: RESTART_DB,
+      ACCOUNTABLE_TODAY: TODAY,
+    },
     stdio: "ignore",
   });
   for (let i = 0; i < 100; i++) {
@@ -58,16 +64,22 @@ test("a change survives a restart of the backend", async () => {
 
   backend = await startBackend();
   try {
-    const organization = await fetch(`${RESTART_URL}/api/organizations/${created.id}`).then((r) => r.json());
+    const organization = await fetch(
+      `${RESTART_URL}/api/organizations/${created.id}`,
+    ).then((r) => r.json());
     expect(organization.name).toBe("Still Here Ltd");
-    const all = await fetch(`${RESTART_URL}/api/organizations`).then((r) => r.json());
+    const all = await fetch(`${RESTART_URL}/api/organizations`).then((r) =>
+      r.json(),
+    );
     expect(all).toHaveLength(13); // not reseeded on restart
   } finally {
     await stopBackend(backend);
   }
 });
 
-test("the reset command brings back the sample data, and the open page shows it after a refresh", async ({ page }) => {
+test("the reset command brings back the sample data, and the open page shows it after a refresh", async ({
+  page,
+}) => {
   await page.goto("/organizations");
   await page.getByRole("button", { name: "Actions for Harbor Mutual" }).click();
   await page.getByRole("menuitem", { name: "Edit" }).click();
@@ -76,12 +88,18 @@ test("the reset command brings back the sample data, and the open page shows it 
   await edit.getByRole("button", { name: "Save changes" }).click();
   await expect(edit).toBeHidden();
   await page.reload();
-  await expect(page.getByRole("link", { name: "Harbor Mutual Renamed" })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Harbor Mutual Renamed" }),
+  ).toBeVisible();
 
   reseed(); // what `npm run seed` does, while the app is running
 
   await page.reload();
-  await expect(page.getByRole("link", { name: "Harbor Mutual", exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Harbor Mutual Renamed" })).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Harbor Mutual", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Harbor Mutual Renamed" }),
+  ).toHaveCount(0);
   await expect(page.getByText("12 organizations")).toBeVisible();
 });

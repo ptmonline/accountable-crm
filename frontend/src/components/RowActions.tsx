@@ -9,16 +9,35 @@ export interface RowAction {
 }
 
 /** The "…" menu at a row's end, with Edit and Delete. */
-export function RowActions({ label, actions }: { label: string; actions: RowAction[] }) {
+export function RowActions({
+  label,
+  actions,
+}: {
+  label: string;
+  actions: RowAction[];
+}) {
   return (
     <Menu.Root modal={false}>
-      <Menu.Trigger className="icon-btn" aria-label={`Actions for ${label}`} onClick={(e) => e.stopPropagation()}>
+      <Menu.Trigger
+        className="icon-btn"
+        aria-label={`Actions for ${label}`}
+        onClick={(e) => e.stopPropagation()}
+      >
         <Icon name="more" />
       </Menu.Trigger>
       <Menu.Portal>
-        <Menu.Content className={styles.menu} align="end" sideOffset={4} onClick={(e) => e.stopPropagation()}>
+        <Menu.Content
+          className={styles.menu}
+          align="end"
+          sideOffset={4}
+          onClick={(e) => e.stopPropagation()}
+        >
           {actions.map((a) => (
-            <Menu.Item key={a.label} className={styles.menuItem} onSelect={a.onSelect}>
+            <Menu.Item
+              key={a.label}
+              className={styles.menuItem}
+              onSelect={a.onSelect}
+            >
               <Icon name={a.icon} />
               {a.label}
             </Menu.Item>

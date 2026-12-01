@@ -2,12 +2,26 @@ from datetime import timedelta
 
 import pytest
 
-from backend.rules import OPEN_STAGES, STAGES, USUAL_PROBABILITY, expected_revenue, is_late, total_expected
+from backend.rules import (
+    OPEN_STAGES,
+    STAGES,
+    USUAL_PROBABILITY,
+    expected_revenue,
+    is_late,
+    total_expected,
+)
 from backend.tests.conftest import TODAY
 
 
 def test_usual_probabilities_by_stage():
-    assert USUAL_PROBABILITY == {"New": 10, "Qualified": 25, "Proposal": 50, "Negotiation": 75, "Won": 100, "Lost": 0}
+    assert USUAL_PROBABILITY == {
+        "New": 10,
+        "Qualified": 25,
+        "Proposal": 50,
+        "Negotiation": 75,
+        "Won": 100,
+        "Lost": 0,
+    }
     assert STAGES == ["New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"]
 
 
@@ -34,6 +48,10 @@ def test_expected_revenue_rounds_each_deal_to_whole_dollars():
 
 
 def test_total_expected_sums_the_rounded_amounts():
-    deals = [{"value": 10, "probability": 25}, {"value": 10, "probability": 25}, {"value": 9, "probability": 10}]
+    deals = [
+        {"value": 10, "probability": 25},
+        {"value": 10, "probability": 25},
+        {"value": 9, "probability": 10},
+    ]
     assert total_expected(deals) == 3 + 3 + 1  # not round(2.5 + 2.5 + 0.9) == 6
     assert total_expected([]) == 0

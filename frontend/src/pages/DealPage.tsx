@@ -23,7 +23,8 @@ export function DealPage() {
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  if (query.error instanceof ApiError && query.error.status === 404) return <NotFoundPage what="deal" />;
+  if (query.error instanceof ApiError && query.error.status === 404)
+    return <NotFoundPage what="deal" />;
   if (query.isError) return <p className="empty">Couldn't load this deal.</p>;
   if (!query.data) return <div className="skeleton" />;
   const deal = query.data;
@@ -77,7 +78,10 @@ export function DealPage() {
             <div>
               <dt>Organization</dt>
               <dd>
-                <Link className="link" to={`/organizations/${deal.organization_id}`}>
+                <Link
+                  className="link"
+                  to={`/organizations/${deal.organization_id}`}
+                >
                   {deal.organization_name}
                 </Link>
               </dd>
@@ -86,7 +90,10 @@ export function DealPage() {
               <dt>Main contact</dt>
               <dd>
                 {deal.main_contact_id ? (
-                  <Link className="link" to={`/contacts/${deal.main_contact_id}`}>
+                  <Link
+                    className="link"
+                    to={`/contacts/${deal.main_contact_id}`}
+                  >
                     {deal.main_contact_name}
                   </Link>
                 ) : (
@@ -109,20 +116,36 @@ export function DealPage() {
               <dd className={styles.figure}>{money(deal.expected_revenue)}</dd>
             </div>
             <div>
-              <dt>{deal.stage === "Won" || deal.stage === "Lost" ? "Close date" : "Expected close date"}</dt>
+              <dt>
+                {deal.stage === "Won" || deal.stage === "Lost"
+                  ? "Close date"
+                  : "Expected close date"}
+              </dt>
               <dd className={`mono ${deal.is_late ? styles.lateDate : ""}`}>
-                {deal.close_date ? formatDate(deal.close_date) : <span className="muted">Not set</span>}
+                {deal.close_date ? (
+                  formatDate(deal.close_date)
+                ) : (
+                  <span className="muted">Not set</span>
+                )}
                 {deal.is_late && <LateBadge />}
               </dd>
             </div>
           </dl>
         </section>
         <div className={styles.stack}>
-          <TimelineSection kind="deals" id={deal.id} organizationId={deal.organization_id} />
+          <TimelineSection
+            kind="deals"
+            id={deal.id}
+            organizationId={deal.organization_id}
+          />
         </div>
       </div>
 
-      <SidePanel open={editing} onOpenChange={setEditing} title={`Edit ${deal.name}`}>
+      <SidePanel
+        open={editing}
+        onOpenChange={setEditing}
+        title={`Edit ${deal.name}`}
+      >
         {editing && (
           <DealForm
             deal={deal}
@@ -134,7 +157,14 @@ export function DealPage() {
           />
         )}
       </SidePanel>
-      <ConfirmDelete kind="deals" id={deal.id} name={deal.name} open={deleting} onOpenChange={setDeleting} onDeleted={() => navigate("/deals")} />
+      <ConfirmDelete
+        kind="deals"
+        id={deal.id}
+        name={deal.name}
+        open={deleting}
+        onOpenChange={setDeleting}
+        onDeleted={() => navigate("/deals")}
+      />
     </>
   );
 }

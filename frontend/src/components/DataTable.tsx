@@ -21,6 +21,9 @@ const features = tableFeatures({
   sortFns: { text: sortFn_text, basic: sortFn_basic },
 });
 
+/** What a column sorts by; empty values become undefined so they sort last. */
+type SortValue = string | number | undefined;
+
 export interface Column<T extends RowData> {
   id: string;
   header: string;
@@ -53,7 +56,11 @@ export interface DataTableProps<T extends RowData> {
 }
 
 /** Search across every column as you type, ignoring case. Matches what's on screen. */
-export function filterRows<T extends RowData>(rows: T[], columns: Column<T>[], query: string): T[] {
+export function filterRows<T extends RowData>(
+  rows: T[],
+  columns: Column<T>[],
+  query: string,
+): T[] {
   const q = query.trim().toLowerCase();
   if (!q) return rows;
   return rows.filter((row) =>
@@ -80,14 +87,17 @@ export function DataTable<T extends RowData>({
   const [query, setQuery] = useState("");
   const [sorting, setSorting] = useState<SortingState>([]);
 
-  const filtered = useMemo(() => filterRows(rows, columns, query), [rows, columns, query]);
+  const filtered = useMemo(
+    () => filterRows(rows, columns, query),
+    [rows, columns, query],
+  );
 
-  const columnDefs = useMemo<ColumnDef<typeof features, T, any>[]>(
+  const columnDefs = useMemo<ColumnDef<typeof features, T, unknown>[]>(
     () =>
       columns.map((c) => ({
         id: c.id,
         header: c.header,
-        accessorFn: (row: T) => {
+        accessorFn: (row: T): SortValue => {
           const v = c.value(row);
           return v === null || v === "" ? undefined : v;
         },
@@ -151,16 +161,37 @@ export function DataTable<T extends RowData>({
                     <th
                       key={header.id}
                       className={column.numeric ? styles.right : undefined}
-                      aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : "none"}
+                      aria-sort={
+                        sorted === "asc"
+                          ? "ascending"
+                          : sorted === "desc"
+                            ? "descending"
+                            : "none"
+                      }
                     >
                       <button
                         type="button"
                         className={`${styles.sortButton} ${sorted ? styles.sorted : ""}`}
                         onClick={header.column.getToggleSortingHandler()}
-                        title={next === "asc" ? "Sort ascending" : next === "desc" ? "Sort descending" : "Clear sorting"}
+                        title={
+                          next === "asc"
+                            ? "Sort ascending"
+                            : next === "desc"
+                              ? "Sort descending"
+                              : "Clear sorting"
+                        }
                       >
                         {column.header}
-                        <Icon name={sorted === "asc" ? "arrowUp" : sorted === "desc" ? "arrowDown" : "sortBoth"} size={12} />
+                        <Icon
+                          name={
+                            sorted === "asc"
+                              ? "arrowUp"
+                              : sorted === "desc"
+                                ? "arrowDown"
+                                : "sortBoth"
+                          }
+                          size={12}
+                        />
                       </button>
                     </th>
                   );
@@ -175,18 +206,28 @@ export function DataTable<T extends RowData>({
           </thead>
           <tbody>
             {sortedRows.map((row) => (
-              <tr key={row.id} className={onRowClick ? styles.row : undefined} onClick={() => onRowClick?.(row.original)}>
+              <tr
+                key={row.id}
+                className={onRowClick ? styles.row : undefined}
+                onClick={() => onRowClick?.(row.original)}
+              >
                 {columns.map((c) => (
                   <td
                     key={c.id}
-                    className={[c.numeric ? styles.right : "", c.numeric || c.mono ? styles.mono : ""].join(" ")}
+                    className={[
+                      c.numeric ? styles.right : "",
+                      c.numeric || c.mono ? styles.mono : "",
+                    ].join(" ")}
                   >
                     {c.cell ? c.cell(row.original) : c.value(row.original)}
                   </td>
                 ))}
                 {actions && (
                   <td className={styles.actionsCell}>
-                    <RowActions label={getRowLabel(row.original)} actions={actions(row.original)} />
+                    <RowActions
+                      label={getRowLabel(row.original)}
+                      actions={actions(row.original)}
+                    />
                   </td>
                 )}
               </tr>
@@ -195,13 +236,17 @@ export function DataTable<T extends RowData>({
         </table>
         {sortedRows.length === 0 && (
           <p className={styles.empty}>
-            {query.trim() ? `No ${many} match "${query.trim()}".` : (emptyText ?? `No ${many} yet.`)}
+            {query.trim()
+              ? `No ${many} match "${query.trim()}".`
+              : (emptyText ?? `No ${many} yet.`)}
           </p>
         )}
       </div>
       <p className={styles.footer} aria-live="polite">
         {number(sortedRows.length)} {sortedRows.length === 1 ? one : many}
-        {query.trim() && sortedRows.length !== rows.length ? ` of ${number(rows.length)}` : ""}
+        {query.trim() && sortedRows.length !== rows.length
+          ? ` of ${number(rows.length)}`
+          : ""}
       </p>
     </div>
   );

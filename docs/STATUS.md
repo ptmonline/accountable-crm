@@ -10,6 +10,7 @@
 - **The MVP build** (all nine phases of `docs/changes/mvp/plan.md`): the backend (FastAPI, SQLAlchemy Core, SQLite), the frontend (React, Vite) with all five sections, the record pages, timelines and the pipeline board, the sample data, and the three commands. Every test in the plan's "Proof" section is written and passes.
 
 - **Docs reorganized for future changes** (1 December 2026): the MVP's intent and plan moved to `docs/changes/mvp/`. `docs/spec.md` now describes the whole product as it stands, with the problem statement from the intent, and is the authority; it takes in the choices made during the build and the review fixes listed below. `AGENTS.md` says to read the spec first and only the current change's folder, `docs/changes/<branch name>/`. `docs/REVIEW.md` flags code the spec doesn't describe. No code changed.
+- **Quality checks** (1 December 2026, `harness` branch): `npm run check` runs Prettier, ESLint (recommended TypeScript, React Hooks and accessibility rules), `tsc`, `ruff format`, `ruff check`, `ty`, a complexity limit of 15 per function, gitleaks over the history and the files, and `npm test`, which now fails below 80% unit test coverage. `npm run check:quick` leaves out the end-to-end tests; `npm run format` fixes the formatting. Everything the checks found was fixed with no rule weakened or suppressed: the four forms and the organization page split into smaller pieces, the forms focus their first field without `autoFocus`, the pipeline cards declare their button role, typed helpers replace `any`, the e2e console check became an auto fixture, a pre-existing `tsc` error in a test was fixed, and on the backend a shared `insert_row` helper, base classes for the request schemas and a split of the sample data builder. New unit tests for the pages, pipeline, dashboard, timeline and toasts took frontend coverage from 57% to 93% of lines; the backend is at 98%. A new e2e spec checks where focus lands when each form opens. No product behaviour changed, apart from the order of the 422 error list when several fields are invalid.
 
 ## How to run it
 
@@ -22,13 +23,17 @@ Needs Node 24 or later (`.nvmrc` says 26) and [uv](https://docs.astral.sh/uv/). 
 | `npm run seed` | Resets `data/accountable.db` to the sample data. Works while the app is running; refresh the page afterwards. |
 | `npm test` | Runs the Vitest, pytest and Playwright tests in turn (`scripts/run-tests.mjs`). It runs every set even when an earlier one fails, prints a pass or fail summary, and exits with an error if any set failed. The end-to-end tests start their own servers (ports 8001 and 5174) on `data/test.db`, with today fixed at 27 November 2026, so they never touch your data and can run while `npm run dev` is running. |
 
+| `npm run check` | Runs every quality check, then `npm test`, and prints a pass or fail summary (`scripts/run-checks.mjs`). Needs [gitleaks](https://github.com/gitleaks/gitleaks) (`brew install gitleaks`). |
+| `npm run check:quick` | The same checks without the end-to-end tests. |
+| `npm run format` | Fixes the formatting: Prettier for the frontend, e2e tests and scripts, ruff for the backend. |
+
 `npm run test:frontend`, `npm run test:backend` and `npm run test:e2e` run one set at a time.
 
 ## Tests
 
-- **Backend (pytest, `backend/tests/`):** 82 tests for the stage rules, positions (including 60 drops into one gap), every delete rule, timelines, every endpoint's success and error cases, every dashboard figure against known data, the sample data and persistence.
-- **Frontend (Vitest, beside the code):** 58 tests for formatting, stages, the greeting, the table, the deal, contact and activity forms, the delete dialog, the board's moves and totals, follow-ups, the timeline and the dashboard pieces.
-- **End to end (Playwright with Chrome, `e2e/`):** 37 tests, one spec per success criterion. Every test fails on a console error or a request to another host. Axe finds no contrast failures on any page, form or dialog. `look.spec.ts` saves screenshots of the dashboard and pipeline to `test-results/screenshots/` for comparison with mockup B.
+- **Backend (pytest, `backend/tests/`):** 82 tests (98% coverage) for the stage rules, positions (including 60 drops into one gap), every delete rule, timelines, every endpoint's success and error cases, every dashboard figure against known data, the sample data and persistence.
+- **Frontend (Vitest, beside the code):** 101 tests (93% line coverage) for formatting, stages, the greeting, the table, the deal, contact and activity forms, the delete dialog, the board's moves and totals, follow-ups, the timeline and the dashboard pieces.
+- **End to end (Playwright with Chrome, `e2e/`):** 41 tests, one spec per success criterion. Every test fails on a console error or a request to another host. Axe finds no contrast failures on any page, form or dialog. `look.spec.ts` saves screenshots of the dashboard and pipeline to `test-results/screenshots/` for comparison with mockup B.
 
 The dashboard and pipeline were compared with mockup B, and the app was walked through in Chrome: every section, adding, editing and deleting each record, logging and editing activities, dragging cards with the mouse and the keyboard, and marking follow-ups done. The console stayed clean.
 
@@ -58,6 +63,7 @@ The `mvp` branch was reviewed against `main` with `docs/REVIEW.md` (style nits l
 
 - The deals table's columns are tight at 1280px wide; below that, the page scrolls sideways, as the spec allows.
 - A toast at the bottom right can briefly cover the last row's actions button. It goes after 6 seconds or when dismissed.
+- The pipeline's mouse-drag e2e test failed once in several full runs while the fixes were made, and passed on every run after. Watch it for flakiness.
 - pytest shows one deprecation warning from Starlette about `httpx`. It's harmless; the plan names `httpx`, so it's kept.
 
 ## Next

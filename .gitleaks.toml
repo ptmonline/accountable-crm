@@ -1,0 +1,16 @@
+# Scans with gitleaks' default rules. The allowlist skips only files git ignores:
+# the local .env holds real secrets by design, and the rest are installed or generated.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Git-ignored local and generated files"
+paths = [
+  '''(^|/)\.env$''',
+  '''(^|/)node_modules/''',
+  '''^\.venv/''',
+  '''^\.git/''',
+  '''(^|/)(dist|coverage|htmlcov)/''',
+  '''^(test-results|playwright-report|\.playwright-mcp|data)/''',
+  '''(^|/)\.(pytest_cache|ruff_cache)/''',
+]

@@ -19,21 +19,30 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function request<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`/api${path}`, {
       method,
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      headers:
+        body === undefined ? undefined : { "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError(0, [{ field: null, message: "Couldn't reach Accountable's server." }]);
+    throw new ApiError(0, [
+      { field: null, message: "Couldn't reach Accountable's server." },
+    ]);
   }
   if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => null);
   if (!response.ok) {
-    const errors: FieldErrorItem[] = data?.errors ?? [{ field: null, message: `Request failed (${response.status})` }];
+    const errors: FieldErrorItem[] = data?.errors ?? [
+      { field: null, message: `Request failed (${response.status})` },
+    ];
     throw new ApiError(response.status, errors);
   }
   return data as T;

@@ -1,7 +1,8 @@
 from fastapi import APIRouter, Response
 
 from backend import db, schemas
-from backend.services import deals as service, deletes, timeline
+from backend.services import deals as service
+from backend.services import deletes, timeline
 
 router = APIRouter(prefix="/api/deals", tags=["deals"])
 
@@ -33,7 +34,9 @@ def update_deal(deal_id: int, body: schemas.DealPatch):
 @router.post("/{deal_id}/move", response_model=schemas.Deal)
 def move_deal(deal_id: int, body: schemas.DealMove):
     with db.transaction() as conn:
-        return service.move_deal(conn, deal_id, body.stage, body.before_id, body.after_id)
+        return service.move_deal(
+            conn, deal_id, body.stage, body.before_id, body.after_id
+        )
 
 
 @router.get("/{deal_id}/timeline", response_model=list[schemas.TimelineItem])

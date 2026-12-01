@@ -18,7 +18,9 @@ test("late carries a word, not just a color", () => {
 });
 
 test("follow-up badges say overdue, coming up or done", () => {
-  const { rerender } = render(<FollowUpBadge date="2026-11-20" state="overdue" />);
+  const { rerender } = render(
+    <FollowUpBadge date="2026-11-20" state="overdue" />,
+  );
   expect(screen.getByText("20 Nov 2026 · Overdue")).toBeInTheDocument();
   rerender(<FollowUpBadge date="2026-12-01" state="coming_up" />);
   expect(screen.getByText("Follow up 1 Dec 2026")).toBeInTheDocument();

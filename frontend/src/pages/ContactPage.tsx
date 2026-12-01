@@ -21,8 +21,10 @@ export function ContactPage() {
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  if (query.error instanceof ApiError && query.error.status === 404) return <NotFoundPage what="contact" />;
-  if (query.isError) return <p className="empty">Couldn't load this contact.</p>;
+  if (query.error instanceof ApiError && query.error.status === 404)
+    return <NotFoundPage what="contact" />;
+  if (query.isError)
+    return <p className="empty">Couldn't load this contact.</p>;
   if (!query.data) return <div className="skeleton" />;
   const contact = query.data;
 
@@ -32,7 +34,11 @@ export function ContactPage() {
         back={{ to: "/contacts", label: "Contacts" }}
         title={contact.name}
         badge={<StatusBadge status={contact.status} />}
-        subtitle={[contact.job_title, contact.organization_name].filter(Boolean).join(" at ") || undefined}
+        subtitle={
+          [contact.job_title, contact.organization_name]
+            .filter(Boolean)
+            .join(" at ") || undefined
+        }
         noun="contact"
         onEdit={() => setEditing(true)}
         onDelete={() => setDeleting(true)}
@@ -47,7 +53,10 @@ export function ContactPage() {
               <dt>Organization</dt>
               <dd>
                 {contact.organization_id ? (
-                  <Link className="link" to={`/organizations/${contact.organization_id}`}>
+                  <Link
+                    className="link"
+                    to={`/organizations/${contact.organization_id}`}
+                  >
                     {contact.organization_name}
                   </Link>
                 ) : (
@@ -57,7 +66,9 @@ export function ContactPage() {
             </div>
             <div>
               <dt>Job title</dt>
-              <dd>{contact.job_title ?? <span className="muted">Not set</span>}</dd>
+              <dd>
+                {contact.job_title ?? <span className="muted">Not set</span>}
+              </dd>
             </div>
             <div>
               <dt>Email</dt>
@@ -73,7 +84,9 @@ export function ContactPage() {
             </div>
             <div>
               <dt>Phone</dt>
-              <dd className="mono">{contact.phone ?? <span className="muted">Not set</span>}</dd>
+              <dd className="mono">
+                {contact.phone ?? <span className="muted">Not set</span>}
+              </dd>
             </div>
           </dl>
         </section>
@@ -83,21 +96,34 @@ export function ContactPage() {
             <h2 className="panel-title" id="deals-heading">
               Deals
             </h2>
-            <p className="panel-subtitle">{plural(contact.deals.length, "deal")} as main contact</p>
+            <p className="panel-subtitle">
+              {plural(contact.deals.length, "deal")} as main contact
+            </p>
             {contact.deals.length === 0 ? (
-              <p className="empty">{contact.name} isn't the main contact on any deal.</p>
+              <p className="empty">
+                {contact.name} isn't the main contact on any deal.
+              </p>
             ) : (
-              <ul className={styles.linked} aria-label="Deals" style={{ marginTop: 8 }}>
+              <ul
+                className={styles.linked}
+                aria-label="Deals"
+                style={{ marginTop: 8 }}
+              >
                 {contact.deals.map((d) => (
                   <li key={d.id}>
                     <Link to={`/deals/${d.id}`} className={styles.linkedRow}>
                       <span>
-                        <span className={styles.linkedName}>{d.name}</span> <StageBadge stage={d.stage} />
+                        <span className={styles.linkedName}>{d.name}</span>{" "}
+                        <StageBadge stage={d.stage} />
                       </span>
                       <span className="mono">{money(d.value)}</span>
-                      <span className={`mono ${d.is_late ? styles.lateDate : styles.linkedSub}`}>
+                      <span
+                        className={`mono ${d.is_late ? styles.lateDate : styles.linkedSub}`}
+                      >
                         {d.is_late && <LateBadge />}
-                        {d.close_date ? formatDate(d.close_date) : "No close date"}
+                        {d.close_date
+                          ? formatDate(d.close_date)
+                          : "No close date"}
                       </span>
                     </Link>
                   </li>
@@ -109,7 +135,11 @@ export function ContactPage() {
         </div>
       </div>
 
-      <SidePanel open={editing} onOpenChange={setEditing} title={`Edit ${contact.name}`}>
+      <SidePanel
+        open={editing}
+        onOpenChange={setEditing}
+        title={`Edit ${contact.name}`}
+      >
         {editing && (
           <ContactForm
             contact={contact}
@@ -121,7 +151,14 @@ export function ContactPage() {
           />
         )}
       </SidePanel>
-      <ConfirmDelete kind="contacts" id={contact.id} name={contact.name} open={deleting} onOpenChange={setDeleting} onDeleted={() => navigate("/contacts")} />
+      <ConfirmDelete
+        kind="contacts"
+        id={contact.id}
+        name={contact.name}
+        open={deleting}
+        onOpenChange={setDeleting}
+        onDeleted={() => navigate("/contacts")}
+      />
     </>
   );
 }

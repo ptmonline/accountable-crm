@@ -5,7 +5,9 @@ import { changeText, winRateText } from "./HeroPanel";
 import { PipelineByStage } from "./PipelineByStage";
 import { shortWhen } from "./RecentActivity";
 
-const headline = (extra: Partial<Dashboard["headline"]>): Dashboard["headline"] => ({
+const headline = (
+  extra: Partial<Dashboard["headline"]>,
+): Dashboard["headline"] => ({
   revenue_12m: 603500,
   revenue_this_month: 120000,
   revenue_last_month: 95000,
@@ -20,14 +22,31 @@ const headline = (extra: Partial<Dashboard["headline"]>): Dashboard["headline"] 
 });
 
 test("the change from last month, including when last month was nothing", () => {
-  expect(changeText(headline({}), "2026-10")).toEqual({ arrow: "up", text: "26% on October" });
-  expect(changeText(headline({ change_pct: -12 }), "2026-10")).toEqual({ arrow: "down", text: "12% on October" });
-  expect(changeText(headline({ change_pct: null, revenue_last_month: 0 }), "2026-10")).toEqual({ arrow: "up", text: "Up from US$ 0 last month" });
+  expect(changeText(headline({}), "2026-10")).toEqual({
+    arrow: "up",
+    text: "26% on October",
+  });
+  expect(changeText(headline({ change_pct: -12 }), "2026-10")).toEqual({
+    arrow: "down",
+    text: "12% on October",
+  });
+  expect(
+    changeText(
+      headline({ change_pct: null, revenue_last_month: 0 }),
+      "2026-10",
+    ),
+  ).toEqual({ arrow: "up", text: "Up from US$ 0 last month" });
 });
 
 test("the win rate, including when nothing closed", () => {
-  expect(winRateText(headline({}))).toEqual({ value: "71%", note: "12 won, 5 lost in 12 months" });
-  expect(winRateText(headline({ win_rate_pct: null, won_12m: 0, lost_12m: 0 })).value).toBe("No closed deals yet");
+  expect(winRateText(headline({}))).toEqual({
+    value: "71%",
+    note: "12 won, 5 lost in 12 months",
+  });
+  expect(
+    winRateText(headline({ win_rate_pct: null, won_12m: 0, lost_12m: 0 }))
+      .value,
+  ).toBe("No closed deals yet");
 });
 
 test("funnel bands are sized by value against the largest", () => {
@@ -56,6 +75,10 @@ test("pipeline by stage keeps each stage's expected revenue in the legend", () =
 
 test("recent activity times read naturally", () => {
   expect(shortWhen("2026-11-27T10:15:00", "2026-11-27")).toBe("Today, 10:15");
-  expect(shortWhen("2026-11-26T16:40:00", "2026-11-27")).toBe("Yesterday, 16:40");
-  expect(shortWhen("2026-11-20T09:05:00", "2026-11-27")).toBe("20 Nov 2026, 09:05");
+  expect(shortWhen("2026-11-26T16:40:00", "2026-11-27")).toBe(
+    "Yesterday, 16:40",
+  );
+  expect(shortWhen("2026-11-20T09:05:00", "2026-11-27")).toBe(
+    "20 Nov 2026, 09:05",
+  );
 });

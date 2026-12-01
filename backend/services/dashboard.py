@@ -46,8 +46,21 @@ def dashboard(conn: Connection) -> dict[str, Any]:
     months = last_12_months(today)
     in_window = set(months)
 
-    all_deals = [dict(r._mapping) for r in conn.execute(select(deals.c.stage, deals.c.value, deals.c.probability, deals.c.close_date))]
-    closed_12m = [d for d in all_deals if d["stage"] in ("Won", "Lost") and d["close_date"] and month_key(d["close_date"]) in in_window]
+    all_deals = [
+        dict(r._mapping)
+        for r in conn.execute(
+            select(
+                deals.c.stage, deals.c.value, deals.c.probability, deals.c.close_date
+            )
+        )
+    ]
+    closed_12m = [
+        d
+        for d in all_deals
+        if d["stage"] in ("Won", "Lost")
+        and d["close_date"]
+        and month_key(d["close_date"]) in in_window
+    ]
     won_12m = [d for d in closed_12m if d["stage"] == "Won"]
     lost_12m = [d for d in closed_12m if d["stage"] == "Lost"]
     open_deals = [d for d in all_deals if d["stage"] in OPEN_STAGES]
@@ -64,7 +77,9 @@ def dashboard(conn: Connection) -> dict[str, Any]:
         "revenue_12m": sum(revenue.values()),
         "revenue_this_month": this_month,
         "revenue_last_month": last_month,
-        "change_pct": percent(this_month - last_month, last_month) if last_month else None,
+        "change_pct": percent(this_month - last_month, last_month)
+        if last_month
+        else None,
         "open_value": sum(d["value"] for d in open_deals),
         "open_count": len(open_deals),
         "open_expected": total_expected(open_deals),
@@ -75,11 +90,20 @@ def dashboard(conn: Connection) -> dict[str, Any]:
 
     def stage_totals(stage: str, items: list[dict[str, Any]]) -> dict[str, Any]:
         in_stage = [d for d in items if d["stage"] == stage]
-        return {"stage": stage, "count": len(in_stage), "value": sum(d["value"] for d in in_stage), "expected": total_expected(in_stage)}
+        return {
+            "stage": stage,
+            "count": len(in_stage),
+            "value": sum(d["value"] for d in in_stage),
+            "expected": total_expected(in_stage),
+        }
 
     pipeline_by_stage = [stage_totals(stage, open_deals) for stage in OPEN_STAGES]
-    funnel = [{k: v for k, v in s.items() if k != "expected"} for s in pipeline_by_stage]
-    funnel.append({k: v for k, v in stage_totals("Won", won_12m).items() if k != "expected"})
+    funnel = [
+        {k: v for k, v in s.items() if k != "expected"} for s in pipeline_by_stage
+    ]
+    funnel.append(
+        {k: v for k, v in stage_totals("Won", won_12m).items() if k != "expected"}
+    )
 
     return {
         "today": today,
@@ -98,7 +122,13 @@ def follow_ups(conn: Connection, today: date) -> dict[str, list[dict[str, Any]]]
     horizon = today + timedelta(days=COMING_UP_DAYS)
     rows = conn.execute(
         activity_query()
-        .where(and_(activities.c.follow_up_date.is_not(None), activities.c.done.is_(False), activities.c.follow_up_date <= horizon))
+        .where(
+            and_(
+                activities.c.follow_up_date.is_not(None),
+                activities.c.done.is_(False),
+                activities.c.follow_up_date <= horizon,
+            )
+        )
         .order_by(activities.c.follow_up_date, activities.c.id)
     )
     items = [activity_item(row, today) for row in rows]
@@ -111,10 +141,16 @@ def follow_ups(conn: Connection, today: date) -> dict[str, list[dict[str, Any]]]
 def recent_activity(conn: Connection, today: date) -> list[dict[str, Any]]:
     """The 10 newest activities and stage changes across every record."""
     newest_activities = conn.execute(
-        activity_query().order_by(activities.c.occurred_at.desc(), activities.c.id.desc()).limit(RECENT_COUNT)
+        activity_query()
+        .order_by(activities.c.occurred_at.desc(), activities.c.id.desc())
+        .limit(RECENT_COUNT)
     )
     newest_moves = conn.execute(
-        stage_change_query().order_by(stage_changes.c.changed_at.desc(), stage_changes.c.id.desc()).limit(RECENT_COUNT)
+        stage_change_query()
+        .order_by(stage_changes.c.changed_at.desc(), stage_changes.c.id.desc())
+        .limit(RECENT_COUNT)
     )
-    items = [activity_item(r, today) for r in newest_activities] + [stage_change_item(r) for r in newest_moves]
+    items = [activity_item(r, today) for r in newest_activities] + [
+        stage_change_item(r) for r in newest_moves
+    ]
     return newest_first(items)[:RECENT_COUNT]

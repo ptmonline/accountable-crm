@@ -1,9 +1,21 @@
 /** The pipeline stages, their usual probabilities and colors, and expected revenue. */
 
-export const STAGES = ["New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"] as const;
+export const STAGES = [
+  "New",
+  "Qualified",
+  "Proposal",
+  "Negotiation",
+  "Won",
+  "Lost",
+] as const;
 export type Stage = (typeof STAGES)[number];
 
-export const OPEN_STAGES: Stage[] = ["New", "Qualified", "Proposal", "Negotiation"];
+export const OPEN_STAGES: Stage[] = [
+  "New",
+  "Qualified",
+  "Proposal",
+  "Negotiation",
+];
 
 export const USUAL_PROBABILITY: Record<Stage, number> = {
   New: 10,
@@ -40,7 +52,9 @@ export interface Totals {
 }
 
 /** Count, value and expected revenue of a list of deals: each deal rounded, then summed. */
-export function totals(deals: { value: number; probability: number }[]): Totals {
+export function totals(
+  deals: { value: number; probability: number }[],
+): Totals {
   return deals.reduce(
     (sum, d) => ({
       count: sum.count + 1,

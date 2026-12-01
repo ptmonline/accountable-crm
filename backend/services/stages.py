@@ -16,7 +16,9 @@ from backend.db import stage_changes
 from backend.rules import CLOSED_STAGES, USUAL_PROBABILITY
 
 
-def apply_stage_change(conn: Connection, deal: Mapping[str, Any], changes: dict[str, Any]) -> dict[str, Any]:
+def apply_stage_change(
+    conn: Connection, deal: Mapping[str, Any], changes: dict[str, Any]
+) -> dict[str, Any]:
     """Returns `changes` with the stage rules applied, and records the move if the stage changed.
 
     `deal` is the deal as stored. `changes` holds only the fields being saved.
@@ -32,7 +34,10 @@ def apply_stage_change(conn: Connection, deal: Mapping[str, Any], changes: dict[
         result["close_date"] = clock.today()
     conn.execute(
         insert(stage_changes).values(
-            deal_id=deal["id"], from_stage=deal["stage"], to_stage=new_stage, changed_at=clock.now()
+            deal_id=deal["id"],
+            from_stage=deal["stage"],
+            to_stage=new_stage,
+            changed_at=clock.now(),
         )
     )
     return result

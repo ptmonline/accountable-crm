@@ -3,24 +3,40 @@ import { reseed } from "./helpers";
 
 test.beforeAll(() => reseed());
 
-async function addContact(page: import("@playwright/test").Page, name: string, status: string, org: string) {
+async function addContact(
+  page: import("@playwright/test").Page,
+  name: string,
+  status: string,
+  org: string,
+) {
   await page.getByRole("button", { name: "Add contact" }).click();
   const panel = page.getByRole("dialog", { name: "Add contact" });
   await panel.getByLabel(/Name/).fill(name);
   await panel.getByLabel(/Status/).selectOption({ label: status });
   await panel.getByLabel("Organization").selectOption({ label: org });
   await panel.getByLabel("Job title").fill("Buyer");
-  await panel.getByLabel("Email").fill(`${name.split(" ")[0].toLowerCase()}@example.com`);
+  await panel
+    .getByLabel("Email")
+    .fill(`${name.split(" ")[0].toLowerCase()}@example.com`);
   await panel.getByRole("button", { name: "Add contact" }).click();
   await expect(panel).toBeHidden();
 }
 
-test("add a lead and a customer, filter by status, search, sort, edit and delete", async ({ page }) => {
+test("add a lead and a customer, filter by status, search, sort, edit and delete", async ({
+  page,
+}) => {
   await page.goto("/contacts");
-  const chip = (label: string) => page.getByRole("group", { name: "Filter by status" }).getByRole("button", { name: new RegExp(`^${label}`) });
+  const chip = (label: string) =>
+    page
+      .getByRole("group", { name: "Filter by status" })
+      .getByRole("button", { name: new RegExp(`^${label}`) });
   await expect(chip("All")).toContainText("40");
-  const leadsBefore = Number((await chip("Lead").locator("span").textContent()) ?? 0);
-  const customersBefore = Number((await chip("Customer").locator("span").textContent()) ?? 0);
+  const leadsBefore = Number(
+    (await chip("Lead").locator("span").textContent()) ?? 0,
+  );
+  const customersBefore = Number(
+    (await chip("Customer").locator("span").textContent()) ?? 0,
+  );
 
   // The email is checked before saving
   await page.getByRole("button", { name: "Add contact" }).click();
@@ -49,7 +65,9 @@ test("add a lead and a customer, filter by status, search, sort, edit and delete
 
   // Sort by name
   await page.getByRole("button", { name: "Name" }).click();
-  await expect(page.locator("tbody tr td:first-child").first()).toHaveText("Amira Haddad");
+  await expect(page.locator("tbody tr td:first-child").first()).toHaveText(
+    "Amira Haddad",
+  );
 
   // Edit: Laura becomes qualified
   await page.getByRole("button", { name: "Actions for Laura Lead" }).click();
@@ -59,14 +77,22 @@ test("add a lead and a customer, filter by status, search, sort, edit and delete
   await edit.getByRole("button", { name: "Save changes" }).click();
   await expect(edit).toBeHidden();
   await page.reload();
-  await expect(page.locator("tr", { hasText: "Laura Lead" })).toContainText("Qualified");
-  await expect(page.locator("tr", { hasText: "Cora Customer" })).toContainText("Customer");
+  await expect(page.locator("tr", { hasText: "Laura Lead" })).toContainText(
+    "Qualified",
+  );
+  await expect(page.locator("tr", { hasText: "Cora Customer" })).toContainText(
+    "Customer",
+  );
 
   // Delete asks first
   await page.getByRole("button", { name: "Actions for Cora Customer" }).click();
   await page.getByRole("menuitem", { name: "Delete" }).click();
-  const confirm = page.getByRole("alertdialog", { name: "Delete Cora Customer?" });
-  await expect(confirm.getByText("Nothing else is linked to it.")).toBeVisible();
+  const confirm = page.getByRole("alertdialog", {
+    name: "Delete Cora Customer?",
+  });
+  await expect(
+    confirm.getByText("Nothing else is linked to it."),
+  ).toBeVisible();
   await confirm.getByRole("button", { name: "Delete contact" }).click();
   await expect(confirm).toBeHidden();
   await page.reload();
@@ -74,11 +100,19 @@ test("add a lead and a customer, filter by status, search, sort, edit and delete
   await expect(page.getByText("Cora Customer")).toHaveCount(0);
 });
 
-test("deleting a contact says what happens to their deals and activities", async ({ page }) => {
+test("deleting a contact says what happens to their deals and activities", async ({
+  page,
+}) => {
   await page.goto("/contacts");
-  await page.getByRole("button", { name: "Actions for Grace Holloway" }).click();
+  await page
+    .getByRole("button", { name: "Actions for Grace Holloway" })
+    .click();
   await page.getByRole("menuitem", { name: "Delete" }).click();
-  const confirm = page.getByRole("alertdialog", { name: "Delete Grace Holloway?" });
-  await expect(confirm.getByText("Their 1 deal will be kept with no main contact.")).toBeVisible();
+  const confirm = page.getByRole("alertdialog", {
+    name: "Delete Grace Holloway?",
+  });
+  await expect(
+    confirm.getByText("Their 1 deal will be kept with no main contact."),
+  ).toBeVisible();
   await confirm.getByRole("button", { name: "Cancel" }).click();
 });

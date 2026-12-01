@@ -4,7 +4,11 @@ import { STAGE_COLORS } from "../lib/stages";
 import styles from "./Dashboard.module.css";
 
 /** A stacked bar of the open pipeline by stage, with each stage's value and expected revenue. */
-export function PipelineByStage({ data }: { data: Dashboard["pipeline_by_stage"] }) {
+export function PipelineByStage({
+  data,
+}: {
+  data: Dashboard["pipeline_by_stage"];
+}) {
   const total = data.reduce((s, d) => s + d.value, 0);
   const expected = data.reduce((s, d) => s + d.expected, 0);
   return (
@@ -13,14 +17,22 @@ export function PipelineByStage({ data }: { data: Dashboard["pipeline_by_stage"]
         Open pipeline by stage
       </h2>
       <p className="panel-subtitle">{money(expected)} expected</p>
-      <div className={styles.stackBar} role="img" aria-label={`Open pipeline by stage: ${data.map((d) => `${d.stage} ${money(d.value)}`).join(", ")}`}>
+      <div
+        className={styles.stackBar}
+        role="img"
+        aria-label={`Open pipeline by stage: ${data.map((d) => `${d.stage} ${money(d.value)}`).join(", ")}`}
+      >
         {data
           .filter((d) => d.value > 0)
           .map((d) => (
             <span
               key={d.stage}
               className={styles.stackSegment}
-              style={{ flexGrow: d.value, flexBasis: 0, background: STAGE_COLORS[d.stage].fill }}
+              style={{
+                flexGrow: d.value,
+                flexBasis: 0,
+                background: STAGE_COLORS[d.stage].fill,
+              }}
               title={`${d.stage}: ${money(d.value)}, ${money(d.expected)} expected`}
             />
           ))}
@@ -28,10 +40,15 @@ export function PipelineByStage({ data }: { data: Dashboard["pipeline_by_stage"]
       <ul className={styles.legend}>
         {data.map((d) => (
           <li key={d.stage} className={styles.legendRow}>
-            <span className={styles.swatch} style={{ background: STAGE_COLORS[d.stage].fill }} />
+            <span
+              className={styles.swatch}
+              style={{ background: STAGE_COLORS[d.stage].fill }}
+            />
             <span className={styles.legendName}>{d.stage}</span>
             <span className={styles.legendValue}>{money(d.value)}</span>
-            <span className={styles.legendExpected}>{money(d.expected)} expected</span>
+            <span className={styles.legendExpected}>
+              {money(d.expected)} expected
+            </span>
           </li>
         ))}
       </ul>

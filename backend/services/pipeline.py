@@ -11,7 +11,11 @@ from backend.services.deals import deal_dict, deal_query
 
 
 def _totals(items: list[dict[str, Any]]) -> dict[str, int]:
-    return {"count": len(items), "value": sum(d["value"] for d in items), "expected": total_expected(items)}
+    return {
+        "count": len(items),
+        "value": sum(d["value"] for d in items),
+        "expected": total_expected(items),
+    }
 
 
 def pipeline(conn: Connection) -> dict[str, Any]:

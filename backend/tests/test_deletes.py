@@ -1,6 +1,7 @@
 from backend.db import activities, contacts, deals, organizations, stage_changes
 from backend.services import deletes
 from backend.tests.factories import (
+    STAMP,
     count,
     make_activity,
     make_contact,
@@ -8,7 +9,6 @@ from backend.tests.factories import (
     make_org,
     make_stage_change,
     row,
-    STAMP,
 )
 
 
@@ -23,8 +23,14 @@ def _world(conn):
     deal_b = make_deal(conn, org, "Deal B", stage="Proposal", main_contact_id=bob)
     other_deal = make_deal(conn, other_org, "Other deal", main_contact_id=ada)
     ids = {
-        "org": org, "other_org": other_org, "ada": ada, "bob": bob, "loner": loner,
-        "deal_a": deal_a, "deal_b": deal_b, "other_deal": other_deal,
+        "org": org,
+        "other_org": other_org,
+        "ada": ada,
+        "bob": bob,
+        "loner": loner,
+        "deal_a": deal_a,
+        "deal_b": deal_b,
+        "other_deal": other_deal,
         "a_only": make_activity(conn, deal_id=deal_a),
         "a_only_2": make_activity(conn, deal_id=deal_a),
         "a_and_ada": make_activity(conn, contact_id=ada, deal_id=deal_a),
@@ -41,7 +47,12 @@ def _world(conn):
 def test_deleting_an_organization(conn):
     w = _world(conn)
     impact = deletes.organization_impact(conn, w["org"])
-    assert impact == {"contacts_kept": 2, "deals_deleted": 2, "activities_deleted": 3, "activities_kept": 1}
+    assert impact == {
+        "contacts_kept": 2,
+        "deals_deleted": 2,
+        "activities_deleted": 3,
+        "activities_kept": 1,
+    }
 
     before = count(conn, activities)
     deletes.delete_organization(conn, w["org"])
@@ -51,7 +62,9 @@ def test_deleting_an_organization(conn):
     assert row(conn, contacts, w["ada"]).organization_id is None
     assert row(conn, contacts, w["bob"]).organization_id is None
     # Its deals and their deal-only activities are deleted, and the stage changes of those deals.
-    assert row(conn, deals, w["deal_a"]) is None and row(conn, deals, w["deal_b"]) is None
+    assert (
+        row(conn, deals, w["deal_a"]) is None and row(conn, deals, w["deal_b"]) is None
+    )
     for key in ["a_only", "a_only_2", "b_only"]:
         assert row(conn, activities, w[key]) is None
     assert row(conn, stage_changes, w["sc_b"]) is None
@@ -88,10 +101,16 @@ def test_deleting_a_contact(conn):
 def test_deleting_a_deal(conn):
     w = _world(conn)
     assert deletes.deal_impact(conn, w["deal_b"]) == {
-        "activities_deleted": 1, "activities_kept": 0, "stage_changes_deleted": 1,
+        "activities_deleted": 1,
+        "activities_kept": 0,
+        "stage_changes_deleted": 1,
     }
     impact = deletes.deal_impact(conn, w["deal_a"])
-    assert impact == {"activities_deleted": 2, "activities_kept": 1, "stage_changes_deleted": 0}
+    assert impact == {
+        "activities_deleted": 2,
+        "activities_kept": 1,
+        "stage_changes_deleted": 0,
+    }
 
     before = count(conn, activities)
     deletes.delete_deal(conn, w["deal_a"])

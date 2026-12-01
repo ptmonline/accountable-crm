@@ -6,7 +6,10 @@ import { AppRoutes, makeQueryClient } from "./App";
 import { ToastProvider } from "./components/Toast";
 
 beforeEach(() => {
-  vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {}))); // requests stay pending
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(() => new Promise(() => {})),
+  ); // requests stay pending
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -27,6 +30,10 @@ test.each([
       </ToastProvider>
     </QueryClientProvider>,
   );
-  expect(screen.getByRole("heading", { level: 1, name: title })).toBeInTheDocument();
-  expect(screen.getByRole("navigation", { name: "Sections" })).toBeInTheDocument();
+  expect(
+    screen.getByRole("heading", { level: 1, name: title }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole("navigation", { name: "Sections" }),
+  ).toBeInTheDocument();
 });

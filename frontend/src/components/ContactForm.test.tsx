@@ -15,16 +15,23 @@ test("the name is required and the email is checked", async () => {
   await user.type(screen.getByLabelText(/Name/), "Ada");
   await user.type(screen.getByLabelText("Email"), "ada@nowhere");
   await user.click(screen.getByRole("button", { name: "Add contact" }));
-  expect(await screen.findByText("Enter a valid email address")).toBeInTheDocument();
+  expect(
+    await screen.findByText("Enter a valid email address"),
+  ).toBeInTheDocument();
   expect(screen.queryByText("Enter a name")).not.toBeInTheDocument();
   expect(calls.some((c) => c.method === "POST")).toBe(false);
 });
 
 test("a new contact is a lead unless another status is chosen", async () => {
-  const calls = mockApi({ "/organizations": ORGS, "POST /contacts": (b: object) => ({ ...CONTACTS[0], ...b }) });
+  const calls = mockApi({
+    "/organizations": ORGS,
+    "POST /contacts": (b: object) => ({ ...CONTACTS[0], ...b }),
+  });
   const onDone = vi.fn();
   const user = userEvent.setup();
-  renderWithProviders(<ContactForm organizationId={1} onDone={onDone} onCancel={() => {}} />);
+  renderWithProviders(
+    <ContactForm organizationId={1} onDone={onDone} onCancel={() => {}} />,
+  );
   await user.type(await screen.findByLabelText(/Name/), "Grace Hopper");
   await user.type(screen.getByLabelText("Email"), "grace@navy.example");
   expect(screen.getByLabelText(/Status/)).toHaveValue("lead");
@@ -45,8 +52,11 @@ test("moving a contact to another organization warns that they leave its deals",
   mockApi({ "/organizations": ORGS });
   const user = userEvent.setup();
   const contact = { ...CONTACTS[0], organization_id: 1 };
-  renderWithProviders(<ContactForm contact={contact} onDone={() => {}} onCancel={() => {}} />);
-  const hint = "They'll stop being the main contact on deals at other organizations.";
+  renderWithProviders(
+    <ContactForm contact={contact} onDone={() => {}} onCancel={() => {}} />,
+  );
+  const hint =
+    "They'll stop being the main contact on deals at other organizations.";
   const org = await screen.findByLabelText("Organization");
   expect(screen.queryByText(hint)).not.toBeInTheDocument();
   await user.selectOptions(org, "Contoso");

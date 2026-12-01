@@ -24,7 +24,10 @@ export function DashboardPage() {
         subtitle={
           data ? (
             <>
-              {formatLongDate(data.today)} · {overdue === 0 ? "No follow-ups overdue" : `${plural(overdue, "follow-up")} overdue`}
+              {formatLongDate(data.today)} ·{" "}
+              {overdue === 0
+                ? "No follow-ups overdue"
+                : `${plural(overdue, "follow-up")} overdue`}
             </>
           ) : (
             "Loading today's figures…"
@@ -37,8 +40,14 @@ export function DashboardPage() {
           </Link>
         }
       />
-      {dashboard.isError && <p className="empty">Couldn't load the dashboard. Is the server running?</p>}
-      {!data && !dashboard.isError && <div className="skeleton" style={{ minHeight: 420 }} />}
+      {dashboard.isError && (
+        <p className="empty">
+          Couldn't load the dashboard. Is the server running?
+        </p>
+      )}
+      {!data && !dashboard.isError && (
+        <div className="skeleton" style={{ minHeight: 420 }} />
+      )}
       {data && (
         <>
           <HeroPanel data={data} />
@@ -48,7 +57,11 @@ export function DashboardPage() {
             <PipelineByStage data={data.pipeline_by_stage} />
           </div>
           <div className={styles.row2}>
-            <FollowUps data={data.follow_ups} today={data.today} key={data.today} />
+            <FollowUps
+              data={data.follow_ups}
+              today={data.today}
+              key={data.today}
+            />
             <RecentActivity data={data.recent_activity} today={data.today} />
           </div>
         </>

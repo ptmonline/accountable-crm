@@ -1,7 +1,8 @@
 from fastapi import APIRouter, Response
 
 from backend import db, schemas
-from backend.services import activities as service, deletes
+from backend.services import activities as service
+from backend.services import deletes
 
 router = APIRouter(prefix="/api/activities", tags=["activities"])
 

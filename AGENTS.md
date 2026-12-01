@@ -12,6 +12,19 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 Update `docs/STATUS.md` when you finish a piece of work. When a change alters the product, update `docs/spec.md` in the same change so it keeps describing the product as it stands.
 
+## Checks
+
+Run `npm run check` before you call a piece of work finished, and fix whatever it finds. It runs every check in turn and exits with an error if any failed:
+
+- Prettier and ESLint (recommended TypeScript, React Hooks and accessibility rules) for the frontend, the end-to-end tests and the scripts
+- `ruff format` and `ruff check` for the backend
+- a maximum cyclomatic complexity of 15 per function (ESLint's `complexity`, ruff's `C901`)
+- `tsc` for the frontend and `ty` for the backend
+- gitleaks over the git history and the files, allowing only the git-ignored `.env` and generated folders (`.gitleaks.toml`)
+- `npm test`, which fails if the frontend or backend unit tests cover less than 80% of the code
+
+`npm run check:quick` runs the same checks without the end-to-end tests. `npm run format` fixes the formatting (Prettier, ruff's import sorting and `ruff format`). Fix what the checks find rather than weakening or switching off a rule; if a rule doesn't suit this project, ask the user first. gitleaks is a separate install (`brew install gitleaks`).
+
 ## Testing
 
 Run `npm test` before you call a piece of work finished. It runs every test set in turn (Vitest frontend unit tests, pytest backend tests, Playwright end-to-end tests), prints a pass or fail summary for each, and exits with an error if any set failed. Fix failing tests before finishing. `npm run test:frontend`, `npm run test:backend` and `npm run test:e2e` run one set at a time.

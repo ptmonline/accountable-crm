@@ -24,7 +24,9 @@ def load_sample_data() -> dict[str, int]:
 
 def main() -> None:
     counts = load_sample_data()
-    summary = ", ".join(f"{count} {name.replace('_', ' ')}" for name, count in counts.items())
+    summary = ", ".join(
+        f"{count} {name.replace('_', ' ')}" for name, count in counts.items()
+    )
     print(f"Reset {config.db_path()} to the sample data: {summary}.")
 
 

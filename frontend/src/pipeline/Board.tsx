@@ -18,7 +18,16 @@ import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Deal, Pipeline } from "../api/types";
 import { STAGES, type Stage } from "../lib/stages";
-import { boardTotals, columnTotals, findStage, finishMove, placeCard, toColumns, type Columns, type MoveRequest } from "./boardState";
+import {
+  boardTotals,
+  columnTotals,
+  findStage,
+  finishMove,
+  placeCard,
+  toColumns,
+  type Columns,
+  type MoveRequest,
+} from "./boardState";
 import { Column, columnId } from "./Column";
 import { DealCardBody, cardClass } from "./DealCard";
 import styles from "./Pipeline.module.css";
@@ -27,7 +36,11 @@ import styles from "./Pipeline.module.css";
  * The board's order, owned in one place. Moves show at once (with the totals); the save
  * runs after, and a failed save puts everything back.
  */
-export function useBoard(pipeline: Pipeline, save: (request: MoveRequest) => Promise<unknown>, onFail: () => void) {
+export function useBoard(
+  pipeline: Pipeline,
+  save: (request: MoveRequest) => Promise<unknown>,
+  onFail: () => void,
+) {
   const [columns, setColumns] = useState<Columns>(() => toColumns(pipeline));
   const busy = useRef(0); // drags and saves in progress
 
@@ -90,7 +103,8 @@ const collisionDetection: CollisionDetection = (args) => {
 };
 
 function stageOf(columns: Columns, id: UniqueIdentifier): Stage | undefined {
-  if (typeof id === "string" && id.startsWith("column:")) return id.slice("column:".length) as Stage;
+  if (typeof id === "string" && id.startsWith("column:"))
+    return id.slice("column:".length) as Stage;
   return findStage(columns, Number(id));
 }
 
@@ -116,7 +130,11 @@ export function Board({
     }),
   );
 
-  const activeDeal = activeId === null ? null : STAGES.flatMap((s) => columns[s]).find((d) => d.id === activeId) ?? null;
+  const activeDeal =
+    activeId === null
+      ? null
+      : (STAGES.flatMap((s) => columns[s]).find((d) => d.id === activeId) ??
+        null);
 
   const onDragStart = ({ active }: DragStartEvent) => {
     begin();
@@ -134,7 +152,12 @@ export function Board({
     const overIndex = columns[to].findIndex((d) => d.id === Number(over.id));
     let index = overIndex < 0 ? columns[to].length : overIndex;
     const activeRect = active.rect.current.translated;
-    if (overIndex >= 0 && activeRect && activeRect.top > over.rect.top + over.rect.height / 2) index += 1;
+    if (
+      overIndex >= 0 &&
+      activeRect &&
+      activeRect.top > over.rect.top + over.rect.height / 2
+    )
+      index += 1;
     preview(placeCard(columns, id, to, index));
   };
 
@@ -153,7 +176,9 @@ export function Board({
     const id = Number(event.active.id);
     const stage = findStage(columns, id)!;
     let after = columns;
-    const overIndex = columns[stage].findIndex((d) => d.id === Number(event.over!.id));
+    const overIndex = columns[stage].findIndex(
+      (d) => d.id === Number(event.over!.id),
+    );
     if (overIndex >= 0) after = placeCard(columns, id, stage, overIndex);
     void commit(before, after, id);
   };
@@ -173,7 +198,14 @@ export function Board({
     >
       <div className={styles.board}>
         {STAGES.map((stage) => (
-          <Column key={stage} stage={stage} deals={columns[stage]} totals={perColumn[stage]} onOpen={open} onAdd={onAdd} />
+          <Column
+            key={stage}
+            stage={stage}
+            deals={columns[stage]}
+            totals={perColumn[stage]}
+            onOpen={open}
+            onAdd={onAdd}
+          />
         ))}
       </div>
       <DragOverlay>

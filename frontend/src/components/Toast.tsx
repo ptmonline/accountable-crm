@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { Icon } from "./Icon";
 import styles from "./Toast.module.css";
 
@@ -14,7 +22,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const nextId = useRef(1);
 
-  const dismiss = useCallback((id: number) => setToasts((all) => all.filter((t) => t.id !== id)), []);
+  const dismiss = useCallback(
+    (id: number) => setToasts((all) => all.filter((t) => t.id !== id)),
+    [],
+  );
 
   const show = useCallback(
     (message: string) => {
@@ -34,7 +45,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((t) => (
           <div key={t.id} className={styles.toast}>
             <span className={styles.message}>{t.message}</span>
-            <button type="button" className={`icon-btn ${styles.close}`} onClick={() => dismiss(t.id)} aria-label="Dismiss">
+            <button
+              type="button"
+              className={`icon-btn ${styles.close}`}
+              onClick={() => dismiss(t.id)}
+              aria-label="Dismiss"
+            >
               <Icon name="close" />
             </button>
           </div>

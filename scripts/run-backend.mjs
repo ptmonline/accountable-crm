@@ -8,10 +8,23 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const port = process.env.ACCOUNTABLE_PORT || "8000";
-const args = ["run", "uvicorn", "backend.main:app", "--host", "127.0.0.1", "--port", port];
-if (process.argv.includes("--reload")) args.push("--reload", "--reload-dir", "backend");
+const args = [
+  "run",
+  "uvicorn",
+  "backend.main:app",
+  "--host",
+  "127.0.0.1",
+  "--port",
+  port,
+];
+if (process.argv.includes("--reload"))
+  args.push("--reload", "--reload-dir", "backend");
 
-const child = spawn("uv", args, { cwd: root, stdio: "inherit", env: process.env });
+const child = spawn("uv", args, {
+  cwd: root,
+  stdio: "inherit",
+  env: process.env,
+});
 
 for (const signal of ["SIGINT", "SIGTERM"]) {
   process.on(signal, () => child.kill(signal));

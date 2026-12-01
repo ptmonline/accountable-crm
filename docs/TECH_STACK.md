@@ -28,10 +28,19 @@ For now it runs locally. Later, Supabase will provide sign-in and the database, 
 Commands are npm scripts in a `package.json` at the repo root, with `frontend/` as an npm workspace, so they work the same on Mac, Linux and Windows:
 
 - `npm run dev` starts the backend and the frontend together
-- `npm test` runs all the tests and fails if any test fails
+- `npm test` runs all the tests and fails if any test fails, or if the frontend or backend unit tests cover less than 80% of the code
+- `npm run check` runs every quality check (formatting, linting, complexity, types, secrets) and then `npm test`; `npm run check:quick` leaves out the end-to-end tests
+- `npm run format` fixes the formatting
 - `npm run seed` resets the database to the sample data
 
 `docs/STATUS.md` says how to run the app. `README.md` is the course's own guide, so leave it as it is.
+
+Code quality tools:
+
+- **Frontend:** Prettier, ESLint 9 with the recommended rules from `@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks` and `eslint-plugin-jsx-a11y`, and `tsc`. ESLint's config (`eslint.config.js`) and Prettier sit at the repo root and also cover `e2e/` and `scripts/`. typescript-eslint can't parse with TypeScript 7 yet, so the root has TypeScript 6.0 for ESLint alone; `frontend/` keeps TypeScript 7 for `tsc` and the build.
+- **Backend:** ruff (formatter and linter, default rules plus `C901`) and ty for types, as uv dev dependencies.
+- **Both:** a cyclomatic complexity limit of 15 per function, and coverage with `@vitest/coverage-v8` and `pytest-cov`.
+- **Secrets:** gitleaks, installed separately (`brew install gitleaks`), configured in `.gitleaks.toml`.
 
 Testing will cover:
 

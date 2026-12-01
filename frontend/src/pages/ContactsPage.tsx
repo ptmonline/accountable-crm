@@ -24,17 +24,26 @@ export function ContactsPage() {
   const navigate = useNavigate();
   const toast = useToast();
   const [params, setParams] = useSearchParams();
-  const status = (FILTERS.find((f) => f.value === params.get("status"))?.value ?? "all") as ContactStatus | "all";
+  const status = (FILTERS.find((f) => f.value === params.get("status"))
+    ?.value ?? "all") as ContactStatus | "all";
   const [form, setForm] = useState<{ contact?: Contact } | null>(null);
   const [deleting, setDeleting] = useState<Contact | null>(null);
 
-  const all = contacts.data ?? [];
+  const all = useMemo(() => contacts.data ?? [], [contacts.data]);
   const counts = useMemo(() => {
-    const c: Record<string, number> = { all: all.length, lead: 0, qualified: 0, customer: 0 };
+    const c: Record<string, number> = {
+      all: all.length,
+      lead: 0,
+      qualified: 0,
+      customer: 0,
+    };
     for (const contact of all) c[contact.status] += 1;
     return c;
   }, [all]);
-  const rows = useMemo(() => (status === "all" ? all : all.filter((c) => c.status === status)), [all, status]);
+  const rows = useMemo(
+    () => (status === "all" ? all : all.filter((c) => c.status === status)),
+    [all, status],
+  );
 
   const columns = useMemo<Column<Contact>[]>(
     () => [
@@ -43,13 +52,21 @@ export function ContactsPage() {
         header: "Name",
         value: (c) => c.name,
         cell: (c) => (
-          <Link to={`/contacts/${c.id}`} className={styles.nameCell} onClick={(e) => e.stopPropagation()}>
+          <Link
+            to={`/contacts/${c.id}`}
+            className={styles.nameCell}
+            onClick={(e) => e.stopPropagation()}
+          >
             {c.name}
           </Link>
         ),
       },
       { id: "job", header: "Job title", value: (c) => c.job_title },
-      { id: "organization", header: "Organization", value: (c) => c.organization_name },
+      {
+        id: "organization",
+        header: "Organization",
+        value: (c) => c.organization_name,
+      },
       {
         id: "status",
         header: "Status",
@@ -72,7 +89,11 @@ export function ContactsPage() {
           type="button"
           className={`${styles.chip} ${status === f.value ? styles.chipOn : ""}`}
           aria-pressed={status === f.value}
-          onClick={() => setParams(f.value === "all" ? {} : { status: f.value }, { replace: true })}
+          onClick={() =>
+            setParams(f.value === "all" ? {} : { status: f.value }, {
+              replace: true,
+            })
+          }
         >
           {f.label}
           <span className={styles.chipCount}>{number(counts[f.value])}</span>
@@ -83,9 +104,16 @@ export function ContactsPage() {
 
   return (
     <>
-      <PageHeader title="Contacts" subtitle="Leads, qualified contacts and customers" />
+      <PageHeader
+        title="Contacts"
+        subtitle="Leads, qualified contacts and customers"
+      />
       {contacts.isPending && <div className="skeleton" />}
-      {contacts.isError && <p className="empty">Couldn't load the contacts. Is the server running?</p>}
+      {contacts.isError && (
+        <p className="empty">
+          Couldn't load the contacts. Is the server running?
+        </p>
+      )}
       {contacts.data && (
         <DataTable
           rows={rows}
@@ -97,27 +125,49 @@ export function ContactsPage() {
           onRowClick={(c) => navigate(`/contacts/${c.id}`)}
           addLabel="Add contact"
           onAdd={() => setForm({})}
-          emptyText={status === "all" ? "No contacts yet. Add a lead or a customer to get started." : `No contacts with the ${statusLabel(status as ContactStatus).toLowerCase()} status.`}
+          emptyText={
+            status === "all"
+              ? "No contacts yet. Add a lead or a customer to get started."
+              : `No contacts with the ${statusLabel(status as ContactStatus).toLowerCase()} status.`
+          }
           actions={(c) => [
-            { label: "Edit", icon: "edit", onSelect: () => setForm({ contact: c }) },
+            {
+              label: "Edit",
+              icon: "edit",
+              onSelect: () => setForm({ contact: c }),
+            },
             { label: "Delete", icon: "trash", onSelect: () => setDeleting(c) },
           ]}
         />
       )}
-      <SidePanel open={form !== null} onOpenChange={(open) => !open && setForm(null)} title={form?.contact ? `Edit ${form.contact.name}` : "Add contact"}>
+      <SidePanel
+        open={form !== null}
+        onOpenChange={(open) => !open && setForm(null)}
+        title={form?.contact ? `Edit ${form.contact.name}` : "Add contact"}
+      >
         {form && (
           <ContactForm
             contact={form.contact}
             status={status === "all" ? "lead" : status}
             onDone={(saved) => {
               setForm(null);
-              toast(form.contact ? `Saved ${saved.name}.` : `Added ${saved.name}.`);
+              toast(
+                form.contact ? `Saved ${saved.name}.` : `Added ${saved.name}.`,
+              );
             }}
             onCancel={() => setForm(null)}
           />
         )}
       </SidePanel>
-      {deleting && <ConfirmDelete kind="contacts" id={deleting.id} name={deleting.name} open onOpenChange={(open) => !open && setDeleting(null)} />}
+      {deleting && (
+        <ConfirmDelete
+          kind="contacts"
+          id={deleting.id}
+          name={deleting.name}
+          open
+          onOpenChange={(open) => !open && setDeleting(null)}
+        />
+      )}
     </>
   );
 }

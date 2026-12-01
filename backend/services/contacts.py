@@ -2,16 +2,20 @@
 
 from typing import Any
 
-from sqlalchemy import Connection, Select, func, insert, select, update
+from sqlalchemy import Connection, Select, func, select, update
 
 from backend import clock
-from backend.db import contacts, deals, organizations
+from backend.db import contacts, deals, insert_row, organizations
 from backend.errors import FieldError, NotFound
 
 
 def contact_query() -> Select:
-    return select(contacts, organizations.c.name.label("organization_name")).select_from(
-        contacts.outerjoin(organizations, contacts.c.organization_id == organizations.c.id)
+    return select(
+        contacts, organizations.c.name.label("organization_name")
+    ).select_from(
+        contacts.outerjoin(
+            organizations, contacts.c.organization_id == organizations.c.id
+        )
     )
 
 
@@ -20,11 +24,15 @@ def contact_dict(row: Any) -> dict[str, Any]:
 
 
 def list_contacts(conn: Connection) -> list[dict[str, Any]]:
-    rows = conn.execute(contact_query().order_by(func.lower(contacts.c.name), contacts.c.id))
+    rows = conn.execute(
+        contact_query().order_by(func.lower(contacts.c.name), contacts.c.id)
+    )
     return [contact_dict(row) for row in rows]
 
 
-def get_contact(conn: Connection, contact_id: int, with_links: bool = True) -> dict[str, Any]:
+def get_contact(
+    conn: Connection, contact_id: int, with_links: bool = True
+) -> dict[str, Any]:
     from backend.services.deals import deal_dict, deal_query
 
     row = conn.execute(contact_query().where(contacts.c.id == contact_id)).first()
@@ -34,7 +42,9 @@ def get_contact(conn: Connection, contact_id: int, with_links: bool = True) -> d
     if with_links:
         today = clock.today()
         deal_rows = conn.execute(
-            deal_query().where(deals.c.main_contact_id == contact_id).order_by(deals.c.close_date.desc().nulls_last(), deals.c.id)
+            deal_query()
+            .where(deals.c.main_contact_id == contact_id)
+            .order_by(deals.c.close_date.desc().nulls_last(), deals.c.id)
         )
         result["deals"] = [deal_dict(r, today) for r in deal_rows]
     return result
@@ -43,19 +53,31 @@ def get_contact(conn: Connection, contact_id: int, with_links: bool = True) -> d
 def _check_organization(conn: Connection, organization_id: int | None) -> None:
     if organization_id is None:
         return
-    if conn.execute(select(organizations.c.id).where(organizations.c.id == organization_id)).first() is None:
+    if (
+        conn.execute(
+            select(organizations.c.id).where(organizations.c.id == organization_id)
+        ).first()
+        is None
+    ):
         raise FieldError("organization_id", "That organization doesn't exist")
 
 
 def create_contact(conn: Connection, data: dict[str, Any]) -> dict[str, Any]:
     _check_organization(conn, data.get("organization_id"))
     stamp = clock.now()
-    new_id = conn.execute(insert(contacts).values(**data, created_at=stamp, updated_at=stamp)).inserted_primary_key[0]
+    new_id = insert_row(
+        conn, contacts, {**data, "created_at": stamp, "updated_at": stamp}
+    )
     return get_contact(conn, new_id, with_links=False)
 
 
-def update_contact(conn: Connection, contact_id: int, changes: dict[str, Any]) -> dict[str, Any]:
-    if conn.execute(select(contacts.c.id).where(contacts.c.id == contact_id)).first() is None:
+def update_contact(
+    conn: Connection, contact_id: int, changes: dict[str, Any]
+) -> dict[str, Any]:
+    if (
+        conn.execute(select(contacts.c.id).where(contacts.c.id == contact_id)).first()
+        is None
+    ):
         raise NotFound("Contact not found")
     if "organization_id" in changes:
         _check_organization(conn, changes["organization_id"])
@@ -63,8 +85,18 @@ def update_contact(conn: Connection, contact_id: int, changes: dict[str, Any]) -
         # moves stops being the main contact on deals at any other organization.
         at_other_organization = deals.c.main_contact_id == contact_id
         if changes["organization_id"] is not None:
-            at_other_organization &= deals.c.organization_id != changes["organization_id"]
-        conn.execute(update(deals).where(at_other_organization).values(main_contact_id=None, updated_at=clock.now()))
+            at_other_organization &= (
+                deals.c.organization_id != changes["organization_id"]
+            )
+        conn.execute(
+            update(deals)
+            .where(at_other_organization)
+            .values(main_contact_id=None, updated_at=clock.now())
+        )
     if changes:
-        conn.execute(update(contacts).where(contacts.c.id == contact_id).values(**changes, updated_at=clock.now()))
+        conn.execute(
+            update(contacts)
+            .where(contacts.c.id == contact_id)
+            .values(**changes, updated_at=clock.now())
+        )
     return get_contact(conn, contact_id, with_links=False)

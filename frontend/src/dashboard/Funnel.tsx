@@ -24,15 +24,25 @@ export function Funnel({ data }: { data: Dashboard["funnel"] }) {
             <li key={band.stage} className={styles.funnelRow}>
               <span className={styles.funnelName}>
                 {band.stage}
-                <small>{band.stage === "Won" ? "past 12 months" : `${USUAL_PROBABILITY[band.stage]}%`}</small>
+                <small>
+                  {band.stage === "Won"
+                    ? "past 12 months"
+                    : `${USUAL_PROBABILITY[band.stage]}%`}
+                </small>
               </span>
               <span
                 className={styles.funnelBar}
-                style={{ width: `${widths[i]}%`, background: colors.fill, color: colors.text }}
+                style={{
+                  width: `${widths[i]}%`,
+                  background: colors.fill,
+                  color: colors.text,
+                }}
                 title={`${band.stage}: ${money(band.value)} in ${band.count} deals`}
               >
                 <b>{money(band.value)}</b>
-                <span>{band.count === 1 ? "1 deal" : `${band.count} deals`}</span>
+                <span>
+                  {band.count === 1 ? "1 deal" : `${band.count} deals`}
+                </span>
               </span>
             </li>
           );

@@ -1,13 +1,36 @@
-import { OPEN_STAGES, STAGES, STAGE_COLORS, USUAL_PROBABILITY, expectedRevenue, totals } from "./stages";
+import {
+  OPEN_STAGES,
+  STAGES,
+  STAGE_COLORS,
+  USUAL_PROBABILITY,
+  expectedRevenue,
+  totals,
+} from "./stages";
 
 test("stage order and usual probabilities", () => {
-  expect(STAGES).toEqual(["New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"]);
+  expect(STAGES).toEqual([
+    "New",
+    "Qualified",
+    "Proposal",
+    "Negotiation",
+    "Won",
+    "Lost",
+  ]);
   expect(OPEN_STAGES).toEqual(["New", "Qualified", "Proposal", "Negotiation"]);
-  expect(STAGES.map((s) => USUAL_PROBABILITY[s])).toEqual([10, 25, 50, 75, 100, 0]);
+  expect(STAGES.map((s) => USUAL_PROBABILITY[s])).toEqual([
+    10, 25, 50, 75, 100, 0,
+  ]);
 });
 
 test("stage colors run from light to strong yellow, then black and grey", () => {
-  expect(STAGES.map((s) => STAGE_COLORS[s].fill)).toEqual(["#FFEFA8", "#FFE066", "#FFD21F", "#F5B800", "#0A0A0A", "#D4D4D4"]);
+  expect(STAGES.map((s) => STAGE_COLORS[s].fill)).toEqual([
+    "#FFEFA8",
+    "#FFE066",
+    "#FFD21F",
+    "#F5B800",
+    "#0A0A0A",
+    "#D4D4D4",
+  ]);
   expect(STAGE_COLORS.Won.text).toBe("#FFFFFF");
   expect(STAGE_COLORS.Proposal.text).toBe("#0A0A0A");
 });
@@ -30,5 +53,11 @@ test("totals round each deal, then sum", () => {
   expect(totals(deals)).toEqual({ count: 3, value: 29, expected: 7 });
   expect(totals([])).toEqual({ count: 0, value: 0, expected: 0 });
   // The same figures as backend/tests/test_api_pipeline.py
-  expect(totals([{ value: 10000, probability: 50 }, { value: 5001, probability: 50 }, { value: 3, probability: 50 }]).expected).toBe(7503);
+  expect(
+    totals([
+      { value: 10000, probability: 50 },
+      { value: 5001, probability: 50 },
+      { value: 3, probability: 50 },
+    ]).expected,
+  ).toBe(7503);
 });

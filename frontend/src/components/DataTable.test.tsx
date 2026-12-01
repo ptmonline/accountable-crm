@@ -19,22 +19,42 @@ const rows: Row[] = [
 const columns: Column<Row>[] = [
   { id: "name", header: "Name", value: (r) => r.name },
   { id: "org", header: "Organization", value: (r) => r.org },
-  { id: "value", header: "Value", value: (r) => r.value, cell: (r) => `US$ ${r.value}`, numeric: true },
+  {
+    id: "value",
+    header: "Value",
+    value: (r) => r.value,
+    cell: (r) => `US$ ${r.value}`,
+    numeric: true,
+  },
 ];
 
 function setup(extra: Partial<Parameters<typeof DataTable<Row>>[0]> = {}) {
   const user = userEvent.setup();
   render(
-    <DataTable rows={rows} columns={columns} getRowId={(r) => r.id} getRowLabel={(r) => r.name} noun={["deal", "deals"]} {...extra} />,
+    <DataTable
+      rows={rows}
+      columns={columns}
+      getRowId={(r) => r.id}
+      getRowLabel={(r) => r.name}
+      noun={["deal", "deals"]}
+      {...extra}
+    />,
   );
   return user;
 }
 
-const names = () => screen.getAllByRole("row").slice(1).map((r) => within(r).getAllByRole("cell")[0].textContent);
+const names = () =>
+  screen
+    .getAllByRole("row")
+    .slice(1)
+    .map((r) => within(r).getAllByRole("cell")[0].textContent);
 
 test("search matches any column, ignoring case, including joined names", async () => {
   const user = setup();
-  await user.type(screen.getByRole("searchbox", { name: "Search deals" }), "NORTHWIND");
+  await user.type(
+    screen.getByRole("searchbox", { name: "Search deals" }),
+    "NORTHWIND",
+  );
   expect(names()).toEqual(["Renewal"]);
   await user.clear(screen.getByRole("searchbox"));
   await user.type(screen.getByRole("searchbox"), "APPLE");
@@ -47,7 +67,10 @@ test("sorting by a heading goes ascending, then descending, then off", async () 
   expect(names()).toEqual(["Renewal", "apple pilot", "Bridge deal"]);
   await user.click(header);
   expect(names()).toEqual(["apple pilot", "Bridge deal", "Renewal"]);
-  expect(screen.getByRole("columnheader", { name: "Name" })).toHaveAttribute("aria-sort", "ascending");
+  expect(screen.getByRole("columnheader", { name: "Name" })).toHaveAttribute(
+    "aria-sort",
+    "ascending",
+  );
   await user.click(header);
   expect(names()).toEqual(["Renewal", "Bridge deal", "apple pilot"]);
   await user.click(header);
@@ -80,7 +103,9 @@ test("row actions and row clicks", async () => {
       { label: "Delete", icon: "trash", onSelect: () => {} },
     ],
   });
-  await user.click(screen.getByRole("button", { name: "Actions for Bridge deal" }));
+  await user.click(
+    screen.getByRole("button", { name: "Actions for Bridge deal" }),
+  );
   await user.click(await screen.findByRole("menuitem", { name: "Edit" }));
   expect(onEdit).toHaveBeenCalledWith(3);
   expect(onRowClick).not.toHaveBeenCalled();

@@ -1,7 +1,11 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { useState } from "react";
 import { Link } from "react-router";
-import { useDeleteActivity, useTimeline, useUpdateActivity } from "../api/hooks";
+import {
+  useDeleteActivity,
+  useTimeline,
+  useUpdateActivity,
+} from "../api/hooks";
 import type { Activity, TimelineItem } from "../api/types";
 import { formatDateTime } from "../lib/format";
 import { ActivityForm } from "./ActivityForm";
@@ -11,12 +15,22 @@ import { SidePanel } from "./SidePanel";
 import { useToast } from "./Toast";
 import styles from "./Timeline.module.css";
 
-const TYPE_ICON: Record<Activity["type"], IconName> = { call: "phone", email: "mail", note: "note" };
-const TYPE_LABEL: Record<Activity["type"], string> = { call: "Call", email: "Email", note: "Note" };
+const TYPE_ICON: Record<Activity["type"], IconName> = {
+  call: "phone",
+  email: "mail",
+  note: "note",
+};
+const TYPE_LABEL: Record<Activity["type"], string> = {
+  call: "Call",
+  email: "Email",
+  note: "Note",
+};
 
 /** Newest first, by when it happened; ties by the newest id. The backend sends this order too. */
 export function sortNewestFirst(items: TimelineItem[]): TimelineItem[] {
-  return [...items].sort((a, b) => (a.at === b.at ? b.id - a.id : a.at < b.at ? 1 : -1));
+  return [...items].sort((a, b) =>
+    a.at === b.at ? b.id - a.id : a.at < b.at ? 1 : -1,
+  );
 }
 
 export function Timeline({
@@ -34,7 +48,11 @@ export function Timeline({
   onToggleDone: (activity: Activity, done: boolean) => void;
 }) {
   if (items.length === 0) {
-    return <p className={styles.empty}>No activities yet. Log a call, email or note to start the timeline.</p>;
+    return (
+      <p className={styles.empty}>
+        No activities yet. Log a call, email or note to start the timeline.
+      </p>
+    );
   }
   return (
     <ol className={styles.list} aria-label="Timeline">
@@ -56,14 +74,20 @@ export function Timeline({
           </li>
         ) : (
           <li key={`a${item.id}`} className={styles.item}>
-            <span className={styles.icon} aria-label={TYPE_LABEL[item.type]} role="img">
+            <span
+              className={styles.icon}
+              aria-label={TYPE_LABEL[item.type]}
+              role="img"
+            >
               <Icon name={TYPE_ICON[item.type]} />
             </span>
             <div className={styles.body}>
               <p className={styles.description}>{item.description}</p>
               <p className={styles.meta}>
                 <span>{TYPE_LABEL[item.type]}</span>
-                <span className={styles.when}>{formatDateTime(item.occurred_at)}</span>
+                <span className={styles.when}>
+                  {formatDateTime(item.occurred_at)}
+                </span>
                 {viewpoint === "deal" && item.contact_id && (
                   <span>
                     with{" "}
@@ -83,19 +107,36 @@ export function Timeline({
               </p>
               {item.follow_up_date && (
                 <div className={styles.followUp}>
-                  <FollowUpBadge date={item.follow_up_date} state={item.follow_up_state} />
+                  <FollowUpBadge
+                    date={item.follow_up_date}
+                    state={item.follow_up_state}
+                  />
                   <label className={styles.done}>
-                    <input type="checkbox" checked={item.done} onChange={(e) => onToggleDone(item, e.target.checked)} />
+                    <input
+                      type="checkbox"
+                      checked={item.done}
+                      onChange={(e) => onToggleDone(item, e.target.checked)}
+                    />
                     Done
                   </label>
                 </div>
               )}
             </div>
             <div className={styles.actions}>
-              <button type="button" className="icon-btn" aria-label={`Edit activity: ${item.description}`} onClick={() => onEdit(item)}>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label={`Edit activity: ${item.description}`}
+                onClick={() => onEdit(item)}
+              >
                 <Icon name="edit" />
               </button>
-              <button type="button" className="icon-btn" aria-label={`Delete activity: ${item.description}`} onClick={() => onDelete(item)}>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label={`Delete activity: ${item.description}`}
+                onClick={() => onDelete(item)}
+              >
                 <Icon name="trash" />
               </button>
             </div>
@@ -124,7 +165,10 @@ export function TimelineSection({
   const [deleting, setDeleting] = useState<Activity | null>(null);
 
   const toggleDone = (activity: Activity, done: boolean) =>
-    update.mutate({ id: activity.id, done }, { onError: () => toast("Couldn't update the follow-up. Try again.") });
+    update.mutate(
+      { id: activity.id, done },
+      { onError: () => toast("Couldn't update the follow-up. Try again.") },
+    );
 
   const confirmDelete = () => {
     if (!deleting) return;
@@ -143,13 +187,19 @@ export function TimelineSection({
         <h2 className="panel-title" id={`timeline-${kind}-${id}`}>
           Timeline
         </h2>
-        <button type="button" className="btn btn-primary" onClick={() => setForm({})}>
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => setForm({})}
+        >
           <Icon name="plus" />
           Log activity
         </button>
       </div>
       {timeline.isPending && <div className="skeleton" />}
-      {timeline.isError && <p className={styles.empty}>Couldn't load the timeline.</p>}
+      {timeline.isError && (
+        <p className={styles.empty}>Couldn't load the timeline.</p>
+      )}
       {timeline.data && (
         <Timeline
           items={timeline.data}
@@ -173,24 +223,37 @@ export function TimelineSection({
             organizationId={organizationId}
             onDone={() => {
               setForm(null);
-              toast(form.activity ? "Saved the activity." : "Logged the activity.");
+              toast(
+                form.activity ? "Saved the activity." : "Logged the activity.",
+              );
             }}
             onCancel={() => setForm(null)}
           />
         )}
       </SidePanel>
 
-      <Dialog.Root open={deleting !== null} onOpenChange={(open) => !open && setDeleting(null)}>
+      <Dialog.Root
+        open={deleting !== null}
+        onOpenChange={(open) => !open && setDeleting(null)}
+      >
         <Dialog.Portal>
           <Dialog.Overlay className={styles.overlay} />
           <Dialog.Content className={styles.confirm} role="alertdialog">
-            <Dialog.Title className="panel-title">Delete this activity?</Dialog.Title>
+            <Dialog.Title className="panel-title">
+              Delete this activity?
+            </Dialog.Title>
             <Dialog.Description className="muted" style={{ marginTop: 8 }}>
-              “{deleting?.description}” will be removed from every timeline it's on. This can't be undone.
+              “{deleting?.description}” will be removed from every timeline it's
+              on. This can't be undone.
             </Dialog.Description>
             <div className={styles.confirmButtons}>
               <Dialog.Close className="btn">Cancel</Dialog.Close>
-              <button type="button" className="btn btn-dark" onClick={confirmDelete} disabled={remove.isPending}>
+              <button
+                type="button"
+                className="btn btn-dark"
+                onClick={confirmDelete}
+                disabled={remove.isPending}
+              >
                 <Icon name="warning" />
                 Delete activity
               </button>

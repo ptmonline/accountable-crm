@@ -4,8 +4,9 @@ SQLAlchemy Core only. Foreign keys are on, and nothing cascades in SQL:
 the delete rules live in services/deletes.py.
 """
 
+from collections.abc import Generator
 from contextlib import contextmanager
-from typing import Iterator
+from typing import Any
 
 from sqlalchemy import (
     Boolean,
@@ -25,6 +26,7 @@ from sqlalchemy import (
     Text,
     create_engine,
     event,
+    insert,
 )
 
 from backend import config
@@ -61,7 +63,9 @@ contacts = Table(
     Column("organization_id", Integer, ForeignKey("organizations.id"), index=True),
     Column("status", String, nullable=False, server_default="lead"),
     *_timestamps(),
-    CheckConstraint("status IN ('lead', 'qualified', 'customer')", name="contact_status"),
+    CheckConstraint(
+        "status IN ('lead', 'qualified', 'customer')", name="contact_status"
+    ),
 )
 
 deals = Table(
@@ -69,7 +73,13 @@ deals = Table(
     metadata,
     Column("id", Integer, primary_key=True),
     Column("name", String, nullable=False),
-    Column("organization_id", Integer, ForeignKey("organizations.id"), nullable=False, index=True),
+    Column(
+        "organization_id",
+        Integer,
+        ForeignKey("organizations.id"),
+        nullable=False,
+        index=True,
+    ),
     Column("main_contact_id", Integer, ForeignKey("contacts.id"), index=True),
     Column("stage", String, nullable=False),
     Column("value", Integer, nullable=False),
@@ -80,7 +90,8 @@ deals = Table(
     CheckConstraint("value >= 0", name="deal_value"),
     CheckConstraint("probability BETWEEN 0 AND 100", name="deal_probability"),
     CheckConstraint(
-        "stage IN ('New', 'Qualified', 'Proposal', 'Negotiation', 'Won', 'Lost')", name="deal_stage"
+        "stage IN ('New', 'Qualified', 'Proposal', 'Negotiation', 'Won', 'Lost')",
+        name="deal_stage",
     ),
     Index("ix_deals_stage_position", "stage", "position"),
 )
@@ -98,7 +109,9 @@ activities = Table(
     Column("done", Boolean, nullable=False, server_default="0"),
     *_timestamps(),
     CheckConstraint("type IN ('note', 'call', 'email')", name="activity_type"),
-    CheckConstraint("contact_id IS NOT NULL OR deal_id IS NOT NULL", name="activity_link"),
+    CheckConstraint(
+        "contact_id IS NOT NULL OR deal_id IS NOT NULL", name="activity_link"
+    ),
 )
 
 stage_changes = Table(
@@ -122,10 +135,13 @@ def get_engine() -> Engine:
     key = str(path)
     if key not in _engines:
         path.parent.mkdir(parents=True, exist_ok=True)
-        engine = create_engine(f"sqlite:///{path}", connect_args={"check_same_thread": False, "timeout": 15})
+        engine = create_engine(
+            f"sqlite:///{path}",
+            connect_args={"check_same_thread": False, "timeout": 15},
+        )
 
         @event.listens_for(engine, "connect")
-        def _turn_on_foreign_keys(dbapi_connection, _record):  # noqa: ANN001
+        def _turn_on_foreign_keys(dbapi_connection, _record):
             cursor = dbapi_connection.cursor()
             cursor.execute("PRAGMA foreign_keys = ON")
             cursor.close()
@@ -145,9 +161,16 @@ def create_all() -> None:
     metadata.create_all(get_engine())
 
 
+def insert_row(conn: Connection, table: Table, values: dict[str, Any]) -> int:
+    """Inserts one row and returns the id the database gave it."""
+    primary_key = conn.execute(insert(table).values(**values)).inserted_primary_key
+    if primary_key is None:
+        raise RuntimeError(f"The insert into {table.name} returned no id")
+    return primary_key[0]
+
+
 @contextmanager
-def transaction() -> Iterator[Connection]:
+def transaction() -> Generator[Connection]:
     """A connection inside one transaction: committed on success, rolled back on error."""
     with get_engine().begin() as connection:
         yield connection
-

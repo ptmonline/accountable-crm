@@ -10,16 +10,17 @@ import { useToast } from "../components/Toast";
 import { money, number } from "../lib/format";
 import type { Stage } from "../lib/stages";
 import { Board, useBoard } from "../pipeline/Board";
-import type { MoveRequest } from "../pipeline/boardState";
 import styles from "../pipeline/Pipeline.module.css";
 
 function PipelineBoard({ pipeline }: { pipeline: Pipeline }) {
-  const move = useMoveDeal();
+  const { mutateAsync: save } = useMoveDeal();
   const toast = useToast();
   const navigate = useNavigate();
   const [adding, setAdding] = useState<Stage | null>(null);
-  const save = useCallback((request: MoveRequest) => move.mutateAsync(request), [move.mutateAsync]); // eslint-disable-line react-hooks/exhaustive-deps
-  const onFail = useCallback(() => toast("Couldn't move the deal. It's back where it was."), [toast]);
+  const onFail = useCallback(
+    () => toast("Couldn't move the deal. It's back where it was."),
+    [toast],
+  );
   const board = useBoard(pipeline, save, onFail);
 
   return (
@@ -28,7 +29,11 @@ function PipelineBoard({ pipeline }: { pipeline: Pipeline }) {
         title="Pipeline"
         subtitle="Drag a card to change its stage or its place in a column"
         actions={
-          <button type="button" className="btn btn-primary" onClick={() => setAdding("New")}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => setAdding("New")}
+          >
             <Icon name="plus" />
             Add deal
           </button>
@@ -48,7 +53,11 @@ function PipelineBoard({ pipeline }: { pipeline: Pipeline }) {
           <dd data-testid="board-expected">{money(board.board.expected)}</dd>
         </div>
       </dl>
-      <Board board={board} onOpen={(deal) => navigate(`/deals/${deal.id}`)} onAdd={setAdding} />
+      <Board
+        board={board}
+        onOpen={(deal) => navigate(`/deals/${deal.id}`)}
+        onAdd={setAdding}
+      />
       <SidePanel
         open={adding !== null}
         onOpenChange={(open) => !open && setAdding(null)}
@@ -76,14 +85,19 @@ export function PipelinePage() {
     return (
       <>
         <PageHeader title="Pipeline" />
-        <p className="empty">Couldn't load the pipeline. Is the server running?</p>
+        <p className="empty">
+          Couldn't load the pipeline. Is the server running?
+        </p>
       </>
     );
   }
   if (!pipeline.data) {
     return (
       <>
-        <PageHeader title="Pipeline" subtitle="Drag a card to change its stage or its place in a column" />
+        <PageHeader
+          title="Pipeline"
+          subtitle="Drag a card to change its stage or its place in a column"
+        />
         <div className="skeleton" />
       </>
     );

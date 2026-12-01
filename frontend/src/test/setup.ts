@@ -10,4 +10,5 @@ class ResizeObserverStandIn {
   unobserve() {}
   disconnect() {}
 }
-globalThis.ResizeObserver ??= ResizeObserverStandIn as unknown as typeof ResizeObserver;
+globalThis.ResizeObserver ??=
+  ResizeObserverStandIn as unknown as typeof ResizeObserver;

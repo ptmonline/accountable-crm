@@ -9,7 +9,14 @@ from starlette.exceptions import HTTPException
 
 from backend import config, db, schemas
 from backend.errors import FieldError, NotFound
-from backend.routers import activities, contacts, dashboard, deals, organizations, pipeline
+from backend.routers import (
+    activities,
+    contacts,
+    dashboard,
+    deals,
+    organizations,
+    pipeline,
+)
 
 
 def prepare_database() -> None:
@@ -44,7 +51,9 @@ def _errors(status: int, errors: list[dict]) -> JSONResponse:
 
 
 @app.exception_handler(RequestValidationError)
-async def validation_error(_request: Request, exc: RequestValidationError) -> JSONResponse:
+async def validation_error(
+    _request: Request, exc: RequestValidationError
+) -> JSONResponse:
     errors, seen = [], set()
     for error in exc.errors():
         loc = error.get("loc", ())

@@ -1,4 +1,5 @@
 from datetime import timedelta
+from itertools import pairwise
 
 from sqlalchemy import select, update
 
@@ -13,7 +14,10 @@ from backend.tests.conftest import TODAY
 
 def _rows():
     with db.transaction() as conn:
-        return {t.name: [dict(r._mapping) for r in conn.execute(select(t))] for t in db.ALL_TABLES}
+        return {
+            t.name: [dict(r._mapping) for r in conn.execute(select(t))]
+            for t in db.ALL_TABLES
+        }
 
 
 def test_the_counts_are_about_right():
@@ -54,7 +58,9 @@ def test_late_deals_follow_ups_and_open_close_dates():
 
 def test_a_won_deal_in_each_of_the_past_12_months():
     load_sample_data()
-    won_months = {month_key(d["close_date"]) for d in _rows()["deals"] if d["stage"] == "Won"}
+    won_months = {
+        month_key(d["close_date"]) for d in _rows()["deals"] if d["stage"] == "Won"
+    }
     assert set(last_12_months(TODAY)) <= won_months
     lost = [d for d in _rows()["deals"] if d["stage"] == "Lost"]
     assert all(d["close_date"] <= TODAY for d in lost)
@@ -64,11 +70,20 @@ def test_works_for_any_today():
     """Month ends and the first of the month still give 12 months of wins and no future closes."""
     from datetime import date
 
-    for today in [date(2027, 3, 1), date(2027, 2, 28), date(2026, 12, 31), date(2028, 2, 29)]:
+    for today in [
+        date(2027, 3, 1),
+        date(2027, 2, 28),
+        date(2026, 12, 31),
+        date(2028, 2, 29),
+    ]:
         rows = build(today)
         won = [d for d in rows["deals"] if d["stage"] == "Won"]
         assert set(last_12_months(today)) <= {month_key(d["close_date"]) for d in won}
-        assert all(d["close_date"] <= today for d in rows["deals"] if d["stage"] in ("Won", "Lost"))
+        assert all(
+            d["close_date"] <= today
+            for d in rows["deals"]
+            if d["stage"] in ("Won", "Lost")
+        )
         assert all(a["occurred_at"].date() <= today for a in rows["activities"])
         assert all(s["changed_at"].date() <= today for s in rows["stage_changes"])
 
@@ -79,7 +94,9 @@ def test_every_link_points_at_a_real_record():
     ids = {name: {r["id"] for r in items} for name, items in rows.items()}
     contact_org = {c["id"]: c["organization_id"] for c in rows["contacts"]}
     for c in rows["contacts"]:
-        assert c["organization_id"] is None or c["organization_id"] in ids["organizations"]
+        assert (
+            c["organization_id"] is None or c["organization_id"] in ids["organizations"]
+        )
     for d in rows["deals"]:
         assert d["organization_id"] in ids["organizations"]
         assert d["main_contact_id"] in ids["contacts"]
@@ -99,9 +116,15 @@ def test_stage_changes_for_every_deal_that_moved_past_new():
     for d in rows["deals"]:
         if d["stage"] != "New":
             assert d["id"] in moved
-            history = sorted((s for s in rows["stage_changes"] if s["deal_id"] == d["id"]), key=lambda s: s["changed_at"])
-            assert history[0]["from_stage"] == "New" and history[-1]["to_stage"] == d["stage"]
-            assert all(a["to_stage"] == b["from_stage"] for a, b in zip(history, history[1:]))
+            history = sorted(
+                (s for s in rows["stage_changes"] if s["deal_id"] == d["id"]),
+                key=lambda s: s["changed_at"],
+            )
+            assert (
+                history[0]["from_stage"] == "New"
+                and history[-1]["to_stage"] == d["stage"]
+            )
+            assert all(a["to_stage"] == b["from_stage"] for a, b in pairwise(history))
         else:
             assert d["id"] not in moved
 
@@ -119,7 +142,11 @@ def test_seeding_again_resets_every_change_even_with_another_connection_open():
     original = _rows()
     with db.transaction() as conn:
         conn.execute(update(deals).values(name="Changed"))
-        conn.execute(update(organizations).where(organizations.c.id == 1).values(name="Changed org"))
+        conn.execute(
+            update(organizations)
+            .where(organizations.c.id == 1)
+            .values(name="Changed org")
+        )
     other = db.get_engine().connect()  # another connection holds the database open
     try:
         other.execute(select(contacts.c.id)).all()

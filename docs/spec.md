@@ -217,7 +217,8 @@ The sample data is fixed in code rather than random, so it's the same every time
 - Every change is saved by the time the request returns, so it survives a refresh and a restart.
 - `npm run dev` starts the backend (port 8000) and the frontend (port 5173) together, and prints the address to open.
 - `npm run seed` empties the tables and refills them with the sample data, in place, so it works while the app is running.
-- `npm test` runs the frontend unit tests, the backend unit tests and the end-to-end tests against a database of their own (`data/test.db`), and fails if any fail.
+- `npm test` runs the frontend unit tests, the backend unit tests and the end-to-end tests against a database of their own (`data/test.db`), and fails if any fail or if the unit tests cover less than 80% of the frontend or backend code.
+- `npm run check` runs the formatting, lint, complexity, type and secret checks, then `npm test`, and fails if any fail. `npm run check:quick` does the same without the end-to-end tests, and `npm run format` fixes the formatting.
 - All of them work on Mac, Linux and Windows, with no internet connection once the dependencies are installed.
 
 ## Architecture

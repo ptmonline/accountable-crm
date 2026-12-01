@@ -3,10 +3,10 @@
 from datetime import date, timedelta
 from typing import Any
 
-from sqlalchemy import Connection, Select, insert, select, update
+from sqlalchemy import Connection, Select, select, update
 
 from backend import clock
-from backend.db import activities, contacts, deals, stage_changes
+from backend.db import activities, contacts, deals, insert_row, stage_changes
 from backend.errors import FieldError, NotFound
 
 COMING_UP_DAYS = 14
@@ -32,9 +32,9 @@ def activity_query() -> Select:
         contacts.c.name.label("contact_name"),
         deals.c.name.label("deal_name"),
     ).select_from(
-        activities.outerjoin(contacts, activities.c.contact_id == contacts.c.id).outerjoin(
-            deals, activities.c.deal_id == deals.c.id
-        )
+        activities.outerjoin(
+            contacts, activities.c.contact_id == contacts.c.id
+        ).outerjoin(deals, activities.c.deal_id == deals.c.id)
     )
 
 
@@ -92,28 +92,50 @@ def get_activity(conn: Connection, activity_id: int) -> dict[str, Any]:
 def _check_links(conn: Connection, contact_id: int | None, deal_id: int | None) -> None:
     if contact_id is None and deal_id is None:
         raise FieldError("contact_id", "Choose a contact or a deal")
-    if contact_id is not None and conn.execute(select(contacts.c.id).where(contacts.c.id == contact_id)).first() is None:
+    if (
+        contact_id is not None
+        and conn.execute(
+            select(contacts.c.id).where(contacts.c.id == contact_id)
+        ).first()
+        is None
+    ):
         raise FieldError("contact_id", "That contact doesn't exist")
-    if deal_id is not None and conn.execute(select(deals.c.id).where(deals.c.id == deal_id)).first() is None:
+    if (
+        deal_id is not None
+        and conn.execute(select(deals.c.id).where(deals.c.id == deal_id)).first()
+        is None
+    ):
         raise FieldError("deal_id", "That deal doesn't exist")
 
 
 def create_activity(conn: Connection, data: dict[str, Any]) -> dict[str, Any]:
     _check_links(conn, data.get("contact_id"), data.get("deal_id"))
     stamp = clock.now()
-    values = {"occurred_at": stamp, "done": False, **data, "created_at": stamp, "updated_at": stamp}
-    activity_id = conn.execute(insert(activities).values(**values)).inserted_primary_key[0]
+    values = {
+        "occurred_at": stamp,
+        "done": False,
+        **data,
+        "created_at": stamp,
+        "updated_at": stamp,
+    }
+    activity_id = insert_row(conn, activities, values)
     return get_activity(conn, activity_id)
 
 
-def update_activity(conn: Connection, activity_id: int, changes: dict[str, Any]) -> dict[str, Any]:
-    current = conn.execute(select(activities).where(activities.c.id == activity_id)).first()
+def update_activity(
+    conn: Connection, activity_id: int, changes: dict[str, Any]
+) -> dict[str, Any]:
+    current = conn.execute(
+        select(activities).where(activities.c.id == activity_id)
+    ).first()
     if current is None:
         raise NotFound("Activity not found")
     merged = {**current._mapping, **changes}
     _check_links(conn, merged["contact_id"], merged["deal_id"])
     if changes:
         conn.execute(
-            update(activities).where(activities.c.id == activity_id).values(**changes, updated_at=clock.now())
+            update(activities)
+            .where(activities.c.id == activity_id)
+            .values(**changes, updated_at=clock.now())
         )
     return get_activity(conn, activity_id)

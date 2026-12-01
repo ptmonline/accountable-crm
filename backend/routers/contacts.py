@@ -1,7 +1,8 @@
 from fastapi import APIRouter, Response
 
 from backend import db, schemas
-from backend.services import contacts as service, deletes, timeline
+from backend.services import contacts as service
+from backend.services import deletes, timeline
 
 router = APIRouter(prefix="/api/contacts", tags=["contacts"])
 
