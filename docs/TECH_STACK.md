@@ -42,6 +42,7 @@ Code quality tools:
 - **Both:** a cyclomatic complexity limit of 15 per function, and coverage with `@vitest/coverage-v8` and `pytest-cov`.
 - **Secrets:** gitleaks, installed separately (`brew install gitleaks`), configured in `.gitleaks.toml`.
 - **Git hooks:** lefthook (`lefthook.yml`), installed by `npm install`. The pre-commit hook formats the staged files, then runs lint, types and gitleaks, without the tests.
+- **CI:** GitHub Actions (`.github/workflows/ci.yml`), one `check` job on every push: gitleaks first, then `npm run check`. On a failure it uploads the Playwright report.
 - **Coding agent hooks:** in `.claude/settings.json`, running the scripts in `scripts/agent-hooks/`. At the end of a turn, `npm run check:quick` runs and any failure goes back to the agent once; edits to `.env` files are blocked.
 
 Testing will cover:

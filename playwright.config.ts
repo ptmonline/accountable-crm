@@ -17,7 +17,10 @@ export default defineConfig({
   retries: 0,
   timeout: 30_000,
   expect: { timeout: 7_000 },
-  reporter: [["list"]],
+  // On CI it also writes an HTML report to playwright-report/, uploaded when a run fails.
+  reporter: process.env.CI
+    ? [["list"], ["html", { open: "never" }]]
+    : [["list"]],
   use: {
     channel: "chrome",
     baseURL: `http://localhost:${FRONTEND_PORT}`,
