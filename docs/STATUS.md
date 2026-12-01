@@ -96,3 +96,8 @@ The `dark-mode` branch was reviewed against `main` with `docs/REVIEW.md` (style 
 ## Next
 
 - Sign-in, several users and Supabase, then deploying to Render, as `docs/TECH_STACK.md` describes for later.
+
+## Ideas for later
+
+- The sidebar menu takes too much room; make it narrower.
+- Let people close the sidebar menu so it shows only the icons, and open it again.
