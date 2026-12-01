@@ -2,12 +2,14 @@
 
 ## Done
 
-- **Intent** (`docs/intent.md`): finalized after an interview. It now includes the rules for the data (default probability of close by stage, closing dates, required fields, what deleting a record does to linked records), activities linked to a contact, a deal or both, and the size of the sample data.
+- **Intent** (`docs/changes/mvp/intent.md`): finalized after an interview. It now includes the rules for the data (default probability of close by stage, closing dates, required fields, what deleting a record does to linked records), activities linked to a contact, a deal or both, and the size of the sample data.
 - **Spec** (`docs/spec.md`): requirements, architecture and design for the MVP, following the brand skill. The ten concerns raised while writing it are settled, listed as decisions at the top. As an experiment, the colors are black, white and yellow only, in place of the brand skill's palette (decision 2). The brand skill itself is unchanged.
 - **Mockups** (`docs/mockups/`): three directions for the dashboard and pipeline, each an HTML file with a screenshot beside it: A Ledger, B Signal and C Paper. B (Signal) is chosen, and `docs/spec.md` records it under "Chosen mockup".
-- **Plan** (`docs/plan.md`): the files that change, the build in nine phases (0 to 8), the risks and the tests that prove it. Questioned and revised: it now pins down the tables, API shapes, edge cases and test harness, and lists what was decided against.
+- **Plan** (`docs/changes/mvp/plan.md`): the files that change, the build in nine phases (0 to 8), the risks and the tests that prove it. Questioned and revised: it now pins down the tables, API shapes, edge cases and test harness, and lists what was decided against.
 
-- **The MVP build** (all nine phases of `docs/plan.md`): the backend (FastAPI, SQLAlchemy Core, SQLite), the frontend (React, Vite) with all five sections, the record pages, timelines and the pipeline board, the sample data, and the three commands. Every test in the plan's "Proof" section is written and passes.
+- **The MVP build** (all nine phases of `docs/changes/mvp/plan.md`): the backend (FastAPI, SQLAlchemy Core, SQLite), the frontend (React, Vite) with all five sections, the record pages, timelines and the pipeline board, the sample data, and the three commands. Every test in the plan's "Proof" section is written and passes.
+
+- **Docs reorganized for future changes** (1 December 2026): the MVP's intent and plan moved to `docs/changes/mvp/`. `docs/spec.md` now describes the whole product as it stands, with the problem statement from the intent, and is the authority; it takes in the choices made during the build and the review fixes listed below. `AGENTS.md` says to read the spec first and only the current change's folder, `docs/changes/<branch name>/`. `docs/REVIEW.md` flags code the spec doesn't describe. No code changed.
 
 ## How to run it
 
@@ -32,7 +34,7 @@ The dashboard and pipeline were compared with mockup B, and the app was walked t
 
 ## Choices made during the build
 
-`docs/spec.md` is unchanged. These are the details the build settled where the plan left room:
+These are the details the build settled where the plan left room. The product-facing ones are now in `docs/spec.md`:
 
 - **Close date in the same save as Won or Lost:** a close date typed in the same save wins, like the probability in decision 5. The edit form sends only the fields that changed.
 - **The funnel's Won band** counts deals won in the past 12 months, like the headline figure.

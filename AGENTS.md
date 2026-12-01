@@ -4,11 +4,12 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-- `docs/intent.md`: what we're building
+- `docs/spec.md`: the whole product as it stands today. Read this first.
 - `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: what's done so far
+- `docs/changes/<branch name>/`: one folder per change, named after its branch, holding that change's `intent.md` (why and what) and `plan.md` (how it's built). Read only the current change's folder, the one named after the current branch. Don't read other change folders: they're history, and `docs/spec.md` already describes what they built.
 
-Update `docs/STATUS.md` when you finish a piece of work
+Update `docs/STATUS.md` when you finish a piece of work. When a change alters the product, update `docs/spec.md` in the same change so it keeps describing the product as it stands.
 
 ## Testing
 

@@ -1,6 +1,6 @@
 # Plan: building the Accountable MVP
 
-This plan builds what `docs/intent.md` asks for and `docs/spec.md` describes, on the stack in `docs/TECH_STACK.md`. The repo has no app code yet, so almost every file is new. The look follows the chosen mockup, `docs/mockups/mockup-b-signal.html`.
+This plan builds what `docs/changes/mvp/intent.md` asks for and `docs/spec.md` describes, on the stack in `docs/TECH_STACK.md`. The repo has no app code yet, so almost every file is new. The look follows the chosen mockup, `docs/mockups/mockup-b-signal.html`.
 
 Every phase ends with `npm test` passing. Once Phase 0 is done, `npm run dev` must also start the app at the end of each phase.
 

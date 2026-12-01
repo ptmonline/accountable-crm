@@ -1,21 +1,33 @@
-# Spec: the Accountable MVP
+# Spec: Accountable
 
-This spec turns `docs/intent.md` into requirements and a design. The stack is in `docs/TECH_STACK.md`, and the look follows the brand skill (`.claude/skills/brand`), except for colors, which use the black, white and yellow palette in decision 2.
+This spec describes Accountable as it stands today: what it does, how it behaves and how it looks. It's the authority on the product. Each change has its own intent and plan in `docs/changes/<branch name>/`, and a change that alters the product updates this spec in the same change. The stack is in `docs/TECH_STACK.md`, and the look follows the brand skill (`.claude/skills/brand`), except for colors, which use the black, white and yellow palette in decision 2.
+
+## Problem
+
+A small business keeps track of its customers and sales in spreadsheets, inboxes and people's heads. Nobody can see at a glance which companies we deal with, who our contacts are, what's in the sales pipeline, what happened last with a customer or what needs doing next.
+
+## The product
+
+Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it's a complete sales CRM for one person, running on their own computer: a private Salesforce that does the everyday CRM essentials well, and feels sharp, modern and professional.
+
+- **Users:** one salesperson, using it on their own computer every day. The rest of the sales team joins later.
+- **Other systems:** none.
+- **Running it:** one command starts it on Mac, Linux and Windows, with no internet connection needed once it's installed. Every change is kept across refreshes and restarts, and one command resets the data to the sample data.
 
 ## Decisions
 
-These were open concerns when the spec was first written. Each one is now settled.
+These are settled choices about how the product behaves.
 
-1. **Brand source.** The intent refers to "Accountable's brand guidelines", and those now live in the brand skill (`docs/BRAND.md` is gone). The brand skill is the source for fonts, shapes and tone, and this spec copies the values it needs. Colors are the exception: see decision 2.
-2. **Colors: black, white and yellow (an experiment).** For this MVP, the app uses only black, white, greys and a range of yellows, in place of the brand skill's palette. The brand skill still sets the fonts, the shapes of panels and the tone. The palette is in "Colors", and it follows these rules for readability:
+1. **Brand source.** The brand skill is the source for fonts, shapes and tone, and this spec copies the values it needs. Colors are the exception: see decision 2.
+2. **Colors: black, white and yellow (an experiment).** The app uses only black, white, greys and a range of yellows, in place of the brand skill's palette. The brand skill still sets the fonts, the shapes of panels and the tone. The palette is in "Colors", and it follows these rules for readability:
    - Yellow is nearly invisible on white (1.3 to 1.8:1), so yellow is never used for text, thin lines or icons on white. It's used as a fill behind black text, as a mark on black, or as a large chart shape with a black label.
    - Small text is black or dark grey on white or yellow, or white or yellow on black. Every pairing is at least 4.5:1, and the end-to-end tests check it with axe on every page.
    - Because the yellows are close to each other, a meaning never rests on the shade of yellow alone. Stages always carry their name, late deals carry a word and an icon, and chart shapes carry labels.
    - Nothing means "bad" through red or "good" through green. Late, overdue and loss are shown with black badges, icons and words, and change on the dashboard with an up or down arrow.
 3. **Stage colors.** The four open stages run from light to strong yellow, so the board warms up as deals get closer to closing. Won is black, and Lost is light grey. Black with a yellow word means "late" or "overdue".
 4. **Stage changes in the timeline** are their own kind of entry. They can't be edited or deleted, so the history stays honest, and they're deleted with their deal.
-5. **Stage and probability changed in one save.** The probability the user typed wins. If only the stage changes, the deal takes the new stage's usual probability.
-6. **Main contact.** The picker lists only contacts at the deal's organization. If the organization changes, a main contact who doesn't belong to it is cleared.
+5. **Stage and probability changed in one save.** The probability the user typed wins. If only the stage changes, the deal takes the new stage's usual probability. The same goes for a close date typed in the same save as a move to Won or Lost: the typed date wins. The edit form sends only the fields that changed.
+6. **Main contact.** The picker lists only contacts at the deal's organization. If the deal's organization changes, a main contact who doesn't belong to it is cleared. If a contact moves to another organization (or to none), they're cleared as main contact on deals at any other organization, and the contact form says so when the organization is changed.
 7. **Board totals.** The board's header counts open deals only (New to Negotiation). The Won and Lost columns still show their own totals.
 8. **Dates.** "Today", "late" and "overdue" use the computer's local date. Follow-up dates and close dates have no time. Activities record a date and time.
 9. **No internet.** The three fonts are bundled with the app through `@fontsource` packages instead of loading from Google Fonts.
@@ -25,7 +37,7 @@ These were open concerns when the spec was first written. Each one is now settle
 
 **In:** the five sections (Dashboard, Organizations, Contacts, Deals, Pipeline), the four kinds of record, activities with follow-ups, automatic stage-change entries, sample data, persistence in a local SQLite file, and the three npm commands.
 
-**Out:** everything the intent leaves out of the MVP, which is:
+**Not in the product yet:**
 
 - sign-in, accounts and more than one user
 - dark mode and a phone layout
@@ -36,6 +48,7 @@ These were open concerns when the spec was first written. Each one is now settle
 - tags and custom fields
 - changing the pipeline stages
 - importing and exporting data
+- a record of who did what, and access from beyond the computer it runs on
 
 ## Requirements
 
@@ -78,7 +91,8 @@ Every record also has an id, a created time and an updated time.
 
 - **Usual probability:** New 10%, Qualified 25%, Proposal 50%, Negotiation 75%, Won 100%, Lost 0%.
 - **Moving to a stage:** the deal's probability becomes the new stage's usual probability, unless the probability was also changed in the same save (decision 5).
-- **Moving to Won or Lost:** the close date becomes today. It can be edited afterwards.
+- **Moving to Won or Lost:** the close date becomes today, unless one was typed in the same save (decision 5). It can be edited afterwards.
+- **Created as Won or Lost:** a new deal in Won or Lost with no close date closes today, as a move to those stages does.
 - **Moving out of Won or Lost:** the close date stays as it is. The user can edit it.
 - **Every change of stage** writes a stage-change entry, "Moved from Proposal to Negotiation", whether the change came from the board or the edit form.
 - **Late:** a deal is late when it's in an open stage (New to Negotiation) and its close date is before today.
@@ -115,7 +129,7 @@ Columns:
 - **Contacts:** name, job title, organization, status, email, phone. Above the table: status filter chips for All, Lead, Qualified and Customer, each with its count.
 - **Deals:** name, organization, main contact, stage, value, probability, expected revenue, close date. A late deal shows a "Late" badge (yellow text on black, with a clock icon) beside its close date, and its close date is in bold.
 
-All records load into the table at once, and searching and sorting happen in the browser. That's fine at the MVP's size of hundreds of records.
+All records load into the table at once, and searching and sorting happen in the browser. That's fine at today's size of hundreds of records.
 
 ### Record pages
 
@@ -142,7 +156,8 @@ All records load into the table at once, and searching and sorting happen in the
 - **Optimistic update:** the card moves, and the totals change, as soon as it's dropped. If the save fails, the card goes back and a message says so.
 - **Totals:** the board's header shows the count, total value and expected revenue of the open deals. Each column's header shows its count, total value and expected revenue.
 - **Add a deal in a column:** an "Add deal" button at the foot of each column opens the deal form at that stage. The new card goes at the bottom of the column.
-- Drag also works with the keyboard (space to pick up, arrows to move, space to drop), as the drag-and-drop library supports.
+- **Drop target:** the column under the pointer, including the empty space below its cards, so a card dropped below the last card lands in that column.
+- Drag also works with the keyboard: space picks up a card, each arrow press moves it to the next drop target, and space drops it. Enter opens the deal.
 
 **Positions:** each deal has a `position` within its stage. A drop sends the deal's new stage and the ids of the cards above and below where it landed, and the backend sets a position between theirs. Positions are fractional numbers. When the gap between two positions gets too small, the backend renumbers that column. Cards are ordered by position, and only by position.
 
@@ -158,7 +173,7 @@ From top to bottom:
    - win rate over the past 12 months: won ÷ (won + lost), by count
 2. **Revenue won by month:** a line chart of revenue won per month for the past 12 months, by close date. It sits with the first two figures, as one panel.
 3. **Deals won by month:** a bar chart of the number of deals won per month for the past 12 months.
-4. **Sales funnel:** one horizontal band per open stage plus Won, in stage order, sized by the total value in that stage. Each band shows its stage, deal count and value. Lost isn't part of the funnel.
+4. **Sales funnel:** one horizontal band per open stage plus Won, in stage order, sized by the total value in that stage. Each band shows its stage, deal count and value. The Won band counts deals won in the past 12 months, like the headline figure. Lost isn't part of the funnel.
 5. **Pipeline by stage:** a stacked bar of the open pipeline's value by stage, with expected revenue beside it.
 6. **Follow-ups:** open follow-ups (not done) in two groups, Overdue (before today, each date in a black "Overdue" badge with yellow text) and Coming up (today and the next 14 days). Each row shows the date, the activity, and the contact or deal as a link, with a "Done" checkbox that removes it from the list.
 7. **Recent activity:** the 10 newest activities and stage changes across all records, each with its record as a link.
@@ -185,8 +200,8 @@ Created by `npm run seed`, and when the database file doesn't exist yet. Dates a
 
 - About 12 organizations across at least 6 industries (for example software, manufacturing, healthcare, retail, logistics, finance), with websites and short notes.
 - About 40 contacts, with every status represented. Most belong to an organization, and a few don't.
-- About 30 deals across every stage:
-  - Won and Lost deals with close dates spread over the past 12 months, so every month of the charts has data and the trend is believable.
+- 30 deals across every stage (14 won, 3 lost and 13 open, 4 of them late):
+  - Won and Lost deals with close dates spread over the past 12 months, so every month of the charts has data and the trend is believable. Some months have two won deals, so the bar chart isn't flat.
   - Open deals with expected close dates over the next 3 months.
   - At least 3 open deals running late.
   - Values from US$ 5,000 to US$ 250,000.
@@ -265,7 +280,7 @@ The endpoints:
   - expected revenue sums (whether a deal is late comes from the backend)
   - table search and sort
   - form validation
-- **End to end (Playwright with Chrome):** one test per success criterion in the intent:
+- **End to end (Playwright with Chrome),** run on their own servers and database, covering:
   - landing on the dashboard with sample data
   - creating, searching, sorting, editing and deleting each record, then refreshing
   - the status filter
@@ -288,7 +303,7 @@ Bold and confident, with the numbers that matter in front. Content sits on white
 
 **Mockup B, Signal** (`docs/mockups/mockup-b-signal.html`, screenshot beside it), chosen on 27 November 2026 over A (Ledger) and C (Paper). The build follows its layout and look, as described in "Layout" and "Screens", with these differences from the mockup:
 
-- **No name in the greeting.** The MVP has no accounts, so the dashboard's title is "Good morning", "Good afternoon" or "Good evening" by the time of day, with no name, and the sidebar has no user chip.
+- **No name in the greeting.** There are no accounts, so the dashboard's title is "Good morning", "Good afternoon" or "Good evening" by the time of day, with no name, and the sidebar has no user chip.
 - **The pipeline-by-stage legend keeps each stage's expected revenue,** which the mockup hid, as the requirements ask.
 - **The mockup's data is made up.** The real figures come from the sample data.
 
@@ -403,16 +418,3 @@ Charts:
 ### Tone
 
 Plain business English with short labels, such as "Add deal", "Log activity", "Mark done" and "Delete organization". No jargon and no exclamation marks. Empty states say what's missing and what to do: "No activities yet. Log a call, email or note to start the timeline."
-
-## How the success criteria are met
-
-| Criterion in the intent | Where |
-|---|---|
-| 1. Start with one command, land on the dashboard with sample data | Persistence and commands, Sample data |
-| 2. Add, search, sort, edit, delete, persist, confirm, reset | Tables, Deleting, Persistence and commands |
-| 3. Status filter, linked records on each page | Tables, Record pages |
-| 4. Drag changes stage and probability, order persists, totals update, add in column, late stands out | Pipeline, Stage rules |
-| 5. Timeline newest first with stage changes, follow-ups on the dashboard | Timeline and activities, Dashboard |
-| 6. Dashboard figures match the data | Dashboard, Tests |
-| 7. Sharp, on brand, stunning dashboard with line, bar and pipeline visuals | Design, Dashboard |
-| 8. Used end to end in a real browser with a clean console | Tests, plus a manual walkthrough before it's called done |
