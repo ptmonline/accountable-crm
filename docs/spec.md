@@ -8,20 +8,22 @@ A small business keeps track of its customers and sales in spreadsheets, inboxes
 
 ## The product
 
-Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it's a complete sales CRM for one person, running on their own computer: a private Salesforce that does the everyday CRM essentials well, and feels sharp, modern and professional.
+Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it's a complete sales CRM for a small team, shared on the web: a private Salesforce that does the everyday CRM essentials well, and feels sharp, modern and professional.
 
-- **Users:** one salesperson, using it on their own computer every day. The rest of the sales team joins later.
-- **Other systems:** none.
-- **Running it:** one command starts it on Mac, Linux and Windows, with no internet connection needed once it's installed. Every change is kept across refreshes and restarts, and one command resets the data to the sample data.
+- **Users:** a small sales team. Everyone signs in with an email and password and works on the same organizations, contacts and deals, and each record shows who added it. People are added in Supabase's dashboard; there's no sign-up page.
+- **Other systems:** Supabase, for the database (Postgres) and sign-in, and Render, which runs the app on the web.
+- **Running it:** Render runs it as one web service at its onrender.com address. On a computer, one command starts it on Mac, Linux and Windows, against Supabase, so it needs an internet connection. The tests need neither Supabase nor the internet. Every change is kept across refreshes and restarts, and one command resets the data to the sample data.
 
 ## Scope
 
-**In:** the five sections (Dashboard, Organizations, Contacts, Deals, Pipeline), the four kinds of record, activities with follow-ups, automatic stage-change entries, sample data, persistence in a local SQLite file, light and dark mode, and the three npm commands.
+**In:** sign-in with an email and password, the five sections (Dashboard, Organizations, Contacts, Deals, Pipeline), the four kinds of record with who added and last changed each, activities with follow-ups, automatic stage-change entries, search across organizations, contacts and deals, a user menu with the theme (light, dark or system) and signing out, sample data, persistence in Postgres on Supabase, the npm commands, and deployment to Render.
 
 **Not in the product yet:**
 
-- sign-in, accounts and more than one user
-- following the computer's own dark mode setting
+- roles and permissions: everyone can do everything
+- a sign-up page, a password reset, and signing in with Google or a magic link
+- a full history of who changed what: only who added a record and who last changed it are kept
+- live updates: changes by someone else show up when a page is opened again or the window regains focus
 - a phone layout
 - AI features
 - email, calendar or phone integrations
@@ -30,23 +32,24 @@ Accountable is a business management system: a sales CRM that will grow into a f
 - tags and custom fields
 - changing the pipeline stages
 - importing and exporting data
-- a record of who did what, and access from beyond the computer it runs on
 
 ## Areas
 
 | File | Covers |
 |---|---|
-| [`specs/records.md`](specs/records.md) | What the four kinds of record share: common fields, the tables, deleting, validation and errors, money, numbers and dates |
+| [`specs/access.md`](specs/access.md) | Signing in and out, sessions, users and their names, the user menu, and who added and changed each record |
+| [`specs/records.md`](specs/records.md) | What the four kinds of record share: common fields (including who added and changed it), the tables, record pages, deleting, validation and errors, money, numbers and dates |
 | [`specs/organizations.md`](specs/organizations.md) | Organizations: fields, table and record page |
 | [`specs/contacts.md`](specs/contacts.md) | Contacts: fields, table with status filter, and record page |
 | [`specs/deals.md`](specs/deals.md) | Deals: fields, stages and stage rules, stage changes, the main contact, table and record page |
 | [`specs/activities.md`](specs/activities.md) | Activities, follow-ups and the timeline |
 | [`specs/pipeline.md`](specs/pipeline.md) | The pipeline board: columns, cards, drag and drop, positions and totals |
+| [`specs/search.md`](specs/search.md) | The search box in the top bar |
 | [`specs/dashboard.md`](specs/dashboard.md) | The dashboard's figures, charts, follow-ups and recent activity |
-| [`specs/theme.md`](specs/theme.md) | Light and dark mode: how the mode is chosen, kept and applied |
+| [`specs/theme.md`](specs/theme.md) | Light, dark and system: how the theme is chosen in the user menu, kept and applied |
 | [`specs/design.md`](specs/design.md) | The look: principles, chosen mockup, typography, colors, shapes, layout, screens and tone |
-| [`specs/platform.md`](specs/platform.md) | Running it: persistence, the npm commands, sample data and working offline |
-| [`specs/architecture.md`](specs/architecture.md) | Backend, API endpoints, frontend and tests |
+| [`specs/platform.md`](specs/platform.md) | Running it: settings, persistence, migrations, the npm commands, sample data and deploying to Render |
+| [`specs/architecture.md`](specs/architecture.md) | Backend, sign-in checks, API endpoints, frontend and tests |
 
 ## Decisions
 
@@ -62,7 +65,11 @@ These are settled choices about how the product behaves. Each keeps its number a
 | 6 | Main contact | `specs/deals.md` |
 | 7 | Board totals | `specs/pipeline.md` |
 | 8 | Dates | `specs/records.md` |
-| 9 | No internet | `specs/platform.md` |
+| 9 | Bundled fonts | `specs/platform.md` |
 | 10 | Sample data and the calendar | `specs/platform.md` |
 | 11 | Dark mode flips black, not yellow | `specs/theme.md` |
-| 12 | Light mode by default, remembered in the browser | `specs/theme.md` |
+| 12 | System by default, remembered in the browser | `specs/theme.md` |
+| 13 | One shared workspace | `specs/access.md` |
+| 14 | The user comes from the token | `specs/access.md` |
+| 15 | Names come from Supabase | `specs/access.md` |
+| 16 | Tests sign in without Supabase | `specs/access.md` |

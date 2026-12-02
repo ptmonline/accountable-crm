@@ -19,4 +19,4 @@ Columns: name, job title, organization, status, email, phone. Above the table: s
 
 ## Record page
 
-Its details, its organization as a link, its deals as main contact, and its timeline (`activities.md`).
+Its details, its organization as a link, its deals as main contact, and its timeline (`activities.md`). The details panel ends with who added the contact and who last changed it (`records.md`).

@@ -14,6 +14,7 @@ The stage rules are in `deals.md`. Decision numbers run across the whole spec, a
 - **Drag between columns:** the deal changes stage and takes that stage's probability. Moving to Won or Lost sets the close date to today. A stage-change entry is written.
 - **Drag within a column:** the card moves to where it was dropped. It can be dropped anywhere, including above or below other cards, and it stays there after a refresh.
 - **Optimistic update:** the card moves, and the totals change, as soon as it's dropped. If the save fails, the card goes back and a message says so.
+- **Others' changes:** cards moved by someone else show up when the board is opened again or the window regains focus. If two people move the same card, the last move wins (decision 13).
 - **Totals:** the board's header shows the count, total value and expected revenue of the open deals. Each column's header shows its count, total value and expected revenue.
 - **Add a deal in a column:** an "Add deal" button at the foot of each column opens the deal form at that stage. The new card goes at the bottom of the column.
 - **Drop target:** the column under the pointer, including the empty space below its cards, so a card dropped below the last card lands in that column.

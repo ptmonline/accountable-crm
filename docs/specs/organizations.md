@@ -17,4 +17,4 @@ Columns: name, industry, website, contacts (count), open deals (count), open pip
 
 ## Record page
 
-Its details with Edit and Delete, a contacts list, and a deals list with stage, value and close date. Each item links to its own page. "Add contact" and "Add deal" open forms with the organization already filled in.
+Its details with Edit and Delete, a contacts list, and a deals list with stage, value and close date. Each item links to its own page. "Add contact" and "Add deal" open forms with the organization already filled in. The details panel ends with who added the organization and who last changed it (`records.md`).

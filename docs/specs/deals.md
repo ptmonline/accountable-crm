@@ -24,6 +24,8 @@ What the four kinds of record share (tables, deleting, validation, formats) is i
 | | from stage, to stage | stage | yes | |
 | | changed at | date and time | yes | |
 
+Deals also have who added them and who last changed them (`records.md`). Stage changes don't record a user.
+
 ## Stage rules
 
 - **Usual probability:** New 10%, Qualified 25%, Proposal 50%, Negotiation 75%, Won 100%, Lost 0%.
@@ -41,4 +43,4 @@ Columns: name, organization, main contact, stage, value, probability, expected r
 
 ## Record page
 
-Its details, organization and main contact as links, stage with a stage picker, value, probability, expected revenue and close date (with "Late" when late), and its timeline (`activities.md`).
+Its details, organization and main contact as links, stage with a stage picker, value, probability, expected revenue and close date (with "Late" when late), and its timeline (`activities.md`). The details panel ends with who added the deal and who last changed it (`records.md`).

@@ -1,6 +1,6 @@
 # Spec: Design
 
-How Accountable looks, in light and dark mode. How the mode is chosen and applied is in `theme.md`. Decision numbers run across the whole spec, and `docs/spec.md` lists where each one lives.
+How Accountable looks, in light and dark mode. How the mode is chosen and applied is in `theme.md`, what the sign-in screen and the user menu do is in `access.md`, and what search does is in `search.md`. Decision numbers run across the whole spec, and `docs/spec.md` lists where each one lives.
 
 ## Decisions
 
@@ -23,7 +23,8 @@ Dark mode is the same design with the lights turned down, following the brand sk
 
 **Mockup B, Signal** (`docs/mockups/mockup-b-signal.html`, screenshot beside it), chosen on 27 November 2026 over A (Ledger) and C (Paper). The build follows its layout and look, as described in "Layout" and "Screens", with these differences from the mockup:
 
-- **No name in the greeting.** There are no accounts, so the dashboard's title is "Good morning", "Good afternoon" or "Good evening" by the time of day, with no name, and the sidebar has no user chip.
+- **No name in the greeting.** The dashboard's title is "Good morning", "Good afternoon" or "Good evening" by the time of day, with no name. The mockup's user chip in the sidebar is replaced by the initials and their menu on the right of the top bar.
+- **A top bar** above every page holds the search box and the user menu, which the mockup doesn't have.
 - **The pipeline-by-stage legend keeps each stage's expected revenue,** which the mockup hid, as the requirements ask.
 - **The mockup's data is made up.** The real figures come from the sample data.
 
@@ -63,17 +64,17 @@ Every color is a token, and every token has a light and a dark value. Tokens mar
 | `line` | `ink` at 10% | `ink` at 12% | Table row dividers and input outlines only |
 | `line-strong` | `ink` at 18% | `ink` at 20% | Dividers on the yellow follow-ups panel |
 | `night` | `#0A0A0A` | same | The sidebar and the dashboard's revenue panel |
-| `night-soft` | `#262626` | same | The expected revenue and win rate blocks in the revenue panel, the dark mode switch's track when off |
+| `night-soft` | `#262626` | same | The expected revenue and win rate blocks in the revenue panel |
 | `white` | `#FFFFFF` | same | Text on `night` and `night-soft` |
 | `on-night-line`, `on-night-cursor` | white at 10% and 35% | same | The revenue chart's grid lines and hover line |
 | `yellow-tint` | `yellow-300` at 16% | same | The current page in the sidebar |
 | `grey-400` | `#A3A3A3` | `#5E5E5E` | Disabled controls, chart grid lines. Never for text. |
 | `grey-200` | `#D4D4D4` | `#4A4A4A` | The Lost stage, done follow-ups |
 | `grey-100` | `#E8E8E8` | `#3A3A39` | Secondary buttons, the skeleton while loading |
-| `yellow-50` | `#FFF8DB` | `#2E2708` | Row hover, the selected row, highlights |
+| `yellow-50` | `#FFF8DB` | `#2E2708` | Row hover, the selected row, the highlighted search result, highlights |
 | `yellow-100` | `#FFEFA8` | same | The New stage, the lead status, "coming up" badges |
 | `yellow-200` | `#FFE066` | same | The Qualified stage, the area under the line chart |
-| `yellow-300` | `#FFD21F` | same | Main buttons, the current page in the sidebar, the dark mode switch when on, the Proposal stage, the qualified status, chart bars |
+| `yellow-300` | `#FFD21F` | same | Main buttons, the current page in the sidebar, the initials in the top bar, the Proposal stage, the qualified status, chart bars |
 | `yellow-400` | `#F5B800` | same | The Negotiation stage, hover on main buttons |
 | `yellow-600` | `#A67A00` | `#FFD21F` | Yellow chart marks that must show on panels (3.9:1 on white, 13.7:1 on black), such as points and thin bars |
 | `yellow-700` | `#8A6400` | `#FFD21F` | The rare yellow-toned text (5.4:1 on white; 9.9:1 on the dark page, 13.7:1 on dark panels) |
@@ -128,8 +129,9 @@ Charts:
 - A fixed left sidebar, 232px wide, in `night` in both modes:
   - the Accountable wordmark in white, with a short tagline in Instrument Serif beneath it
   - links to the five sections with icons, in white, the current one in `yellow-300` text on a `yellow-300` tint at 16%
-  - at its foot, the "Dark mode" switch: a moon icon and the label in white, and a small track that's `night-soft` with a white knob when off, and `yellow-300` with a black knob when on
-- The main area: a page header with the title and the page's main action on the right, then the page's content.
+  - nothing at its foot: the theme moved to the user menu
+- The main area: the top bar, then a page header with the title and the page's main action on the right, then the page's content.
+- The top bar: 56px tall, on the `page` background with no panel, outline or line under it, across the main area with the page's 32px side padding. The search box is on the left, 400px wide, and the initials on the right.
 - Designed for widths from 1280px to 1920px. Below 1280px, it still works, with the content scrolling sideways where needed.
 
 ## Screens
@@ -148,9 +150,10 @@ Charts:
 - **Record pages:**
   - a header with the record's name, its key badge (status or stage) and Edit and Delete
   - below it, a details panel on the left (about one third) and the linked records and the timeline on the right
+  - at the foot of the details panel, "Added by" and "Last changed by" with their dates, in 13px `ink-muted`, the dates in JetBrains Mono
 - **Timeline:**
   - a vertical list with an icon per type: note, call, email, or an arrow for a stage change
-  - the description, when it happened, and the linked record
+  - the description, when it happened, who added it (`ink-muted`), and the linked record
   - follow-ups show their date as a badge: `ink` with `on-ink-accent` text and "Overdue" when overdue (black with yellow text in light mode, near-white with black text in dark mode), `yellow-100` with black text when coming up, and `grey-200` with `ink` text, struck through, when done
 - **Pipeline:**
   - a `night` header strip with the open deals' count, total value and expected revenue, the figures in `yellow-300`, the same in both modes
@@ -165,6 +168,16 @@ Charts:
   - in `panel`, over the `scrim`
 - **Delete dialog:** a centred dialog in `panel` over the `scrim`, with the consequences in plain words, Cancel, and an `ink` "Delete" button with `on-ink` text and a warning icon (black with white text in light mode, near-white with black text in dark mode).
 - **Toasts:** `ink` with `on-ink` text, at the bottom right.
+- **Sign-in screen:** no sidebar or top bar. A single `panel`, 400px wide with 32px of padding, centred on the `page` background, following the theme. In it, from the top:
+  - the mark (the `yellow-300` square with a black "A", as in the sidebar) and the Accountable wordmark in `ink`, with the tagline beneath in Instrument Serif in `ink-muted`
+  - the page title "Sign in", 28px
+  - the Email and Password fields, as in the forms
+  - a full-width "Sign in" button, `yellow-300` with black text, showing "Signing in…" and disabled while it waits
+  - a failed sign-in's message under the button, in `ink` with a warning icon
+  - "No account? Ask whoever runs Accountable to add you." in 13px `ink-muted`
+- **Search box:** a `panel` input, 36px tall with an 8px radius, a search icon on the left in `ink-muted`, and the placeholder in `ink-muted`. The focus ring is the usual one.
+- **Search results:** a dropdown the width of the box (at least 400px), in `panel` with a 12px radius and `shadow-lift`, up to 480px tall and scrolling beyond that. Group headings are small labels (12px, uppercase) in `ink-muted`. Each result is one row, 40px tall: the name in `ink` with the matching part in 600 weight, and its details after it in `ink-muted`; a deal adds its stage badge on the right. The highlighted result has a `yellow-50` fill. "Nothing matches" and errors show as one line of `ink-muted` text.
+- **Initials and the user menu:** the initials in a 32px circle of `yellow-300` with black 13px 600 letters, as a button. The menu opens below it, aligned to the right, in `panel` with a 12px radius and `shadow-lift`, like the rows' actions menus: the name in 14px 600 `ink` and the email in 13px `ink-muted` at the top, a divider in `line`, the small label "Theme" with Light, Dark and System as radio items (a sun, moon and monitor icon each, and a check beside the current one), another divider, and "Sign out" with a sign-out icon.
 
 ## Tone
 

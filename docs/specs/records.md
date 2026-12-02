@@ -1,14 +1,23 @@
 # Spec: Records
 
-What organizations, contacts, deals and activities share. Each kind of record's own fields, table columns and page are in its own file: `organizations.md`, `contacts.md`, `deals.md` and `activities.md`. Decision numbers run across the whole spec, and `docs/spec.md` lists where each one lives.
+What organizations, contacts, deals and activities share. Each kind of record's own fields, table columns and page are in its own file: `organizations.md`, `contacts.md`, `deals.md` and `activities.md`. Who added and changed a record, and why, is in `access.md`. Decision numbers run across the whole spec, and `docs/spec.md` lists where each one lives.
 
 ## Decisions
 
-8. **Dates.** "Today", "late" and "overdue" use the computer's local date. Follow-up dates and close dates have no time. Activities record a date and time.
+8. **Dates.** "Today", "late" and "overdue" use the date where the backend runs: the computer's local date when it runs on a computer, and the time zone set for the service (the `TZ` setting) on Render. Follow-up dates and close dates have no time. Activities record a date and time.
 
 ## Common fields
 
 Every record also has an id, a created time and an updated time.
+
+Organizations, contacts, deals and activities also have:
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| added by | user | | The user who created it. Empty for the sample data, shown as "Sample data". |
+| last changed by | user | | The user whose save last changed it. Set to who added it when it's created. |
+
+The backend sets both from the signed-in user (decision 14). A request can't set them, and the API ignores them if they're sent.
 
 ## Tables
 
@@ -24,6 +33,10 @@ Organizations, Contacts and Deals each have a table with:
 
 All records load into the table at once, and searching and sorting happen in the browser. That's fine at today's size of hundreds of records.
 
+## Record pages
+
+Every record page's details panel ends with who added the record and who last changed it, each with the date: "Added by Maria Lopez, 12 Mar 2026" and "Last changed by Sam Okafor, 27 Nov 2026". When nobody has changed it since it was added, only the first line shows. Sample data shows "Added by Sample data", with the date the sample data was loaded.
+
 ## Deleting
 
 Deleting always asks first. The dialog names the record and says, with counts, what happens to linked records. For example: "Delete Northwind Traders? Its 4 contacts will be kept with no organization. Its 3 deals and 11 activities linked only to them will be deleted."
@@ -35,13 +48,15 @@ Deleting always asks first. The dialog names the record and says, with counts, w
 | Deal | | | Those linked only to the deal are deleted. Those also linked to a contact stay on the contact. | Deleted |
 | Activity | | | That activity only | |
 
-A delete happens in one database transaction.
+A delete happens in one database transaction. Anyone signed in can delete any record (decision 13).
 
 ## Validation and errors
 
 - Forms check required fields and formats before saving and show the message under the field, such as "Enter a name".
 - The backend checks the same rules and answers 422 with the field and message, which the form shows the same way.
 - A failed request shows a short message in a toast at the bottom right, such as "Couldn't save the deal. Try again."
+- A request refused because the session ended shows the sign-in screen instead of a toast (`access.md`).
+- A record someone else deleted answers 404, and its page shows the not-found page.
 - Nothing throws an uncaught error in the browser's console in normal use.
 
 ## Money, numbers and dates
