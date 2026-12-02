@@ -83,6 +83,8 @@ The `dark-mode` branch was reviewed against `main` with `docs/REVIEW.md` (style 
 - `docs/IMPROVE.md`: names where to look for what went wrong, and adds this section to every review.
 - Suggested for `docs/STANDARDS.md`, for the person to decide: "Test what the user gets (contrast, a distinct color per stage, roles and names), not exact color values or token names."
 
+**Subagents** (`.claude/agents/`): `reviewer` (read-only review against `docs/REVIEW.md`) and `ui-check` (browser check of every page with the Playwright MCP server), both on Sonnet. Hooks in `scripts/agent-hooks/` limit the reviewer's Bash to commands that read and keep ui-check's screenshots in `.playwright-mcp/`. Nothing stops ui-check clicking a button that changes data; only its instructions cover that.
+
 ## Known limits
 
 - The deals table's columns are tight at 1280px wide; below that, the page scrolls sideways, as the spec allows.
