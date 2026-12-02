@@ -28,6 +28,7 @@ def test_create_takes_the_stages_probability_and_goes_to_the_bottom(client):
     assert second["position"] > first["position"]
     assert first["organization_name"] == "Northwind"
     assert first["expected_revenue"] == 24_250
+    assert first["created_by"]["name"] == first["updated_by"]["name"] == "Test User"
     # Creating a deal isn't a move.
     assert client.get(f"/api/deals/{first['id']}/timeline").json() == []
 

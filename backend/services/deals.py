@@ -11,10 +11,11 @@ from backend.errors import FieldError, NotFound
 from backend.rules import CLOSED_STAGES, USUAL_PROBABILITY, expected_revenue, is_late
 from backend.services import positions
 from backend.services.stages import apply_stage_change
+from backend.services.users import change_stamps, new_stamps, record_dict, with_users
 
 
 def deal_query() -> Select:
-    return select(
+    query = select(
         deals,
         organizations.c.name.label("organization_name"),
         contacts.c.name.label("main_contact_name"),
@@ -23,10 +24,11 @@ def deal_query() -> Select:
             organizations, deals.c.organization_id == organizations.c.id
         ).outerjoin(contacts, deals.c.main_contact_id == contacts.c.id)
     )
+    return with_users(query, deals)
 
 
 def deal_dict(row: Any, today: date) -> dict[str, Any]:
-    result = dict(row._mapping)
+    result = record_dict(row)
     result["expected_revenue"] = expected_revenue(row.value, row.probability)
     result["is_late"] = is_late(row.stage, row.close_date, today)
     return result
@@ -86,7 +88,7 @@ def _check_main_contact(
         )
 
 
-def create_deal(conn: Connection, data: dict[str, Any]) -> dict[str, Any]:
+def create_deal(conn: Connection, data: dict[str, Any], user_id: str) -> dict[str, Any]:
     """A new deal goes to the bottom of its column and writes no stage-change entry.
 
     A deal created as Won or Lost with no close date closes today, as a move to those stages
@@ -99,18 +101,16 @@ def create_deal(conn: Connection, data: dict[str, Any]) -> dict[str, Any]:
         values["probability"] = USUAL_PROBABILITY[values["stage"]]
     if values["stage"] in CLOSED_STAGES and values.get("close_date") is None:
         values["close_date"] = clock.today()
-    stamp = clock.now()
     values.update(
         position=positions.bottom_position(conn, values["stage"]),
-        created_at=stamp,
-        updated_at=stamp,
+        **new_stamps(user_id),
     )
     new_id = insert_row(conn, deals, values)
     return get_deal(conn, new_id)
 
 
 def update_deal(
-    conn: Connection, deal_id: int, changes: dict[str, Any]
+    conn: Connection, deal_id: int, changes: dict[str, Any], user_id: str
 ) -> dict[str, Any]:
     """Saves the fields that changed, applying the stage rules. A new stage puts the deal at the bottom of its column."""
     current = _stored(conn, deal_id)
@@ -141,7 +141,7 @@ def update_deal(
         conn.execute(
             update(deals)
             .where(deals.c.id == deal_id)
-            .values(**changes, updated_at=clock.now())
+            .values(**changes, **change_stamps(user_id))
         )
     return get_deal(conn, deal_id)
 
@@ -152,6 +152,7 @@ def move_deal(
     stage: str,
     before_id: int | None,
     after_id: int | None,
+    user_id: str,
 ) -> dict[str, Any]:
     """A drop on the board: the new stage (with its rules) and a place between two neighbours."""
     current = _stored(conn, deal_id)
@@ -164,6 +165,6 @@ def move_deal(
     conn.execute(
         update(deals)
         .where(deals.c.id == deal_id)
-        .values(**changes, updated_at=clock.now())
+        .values(**changes, **change_stamps(user_id))
     )
     return get_deal(conn, deal_id)

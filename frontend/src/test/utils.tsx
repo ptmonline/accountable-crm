@@ -95,6 +95,8 @@ export const ORGS: Organization[] = [
     notes: null,
     created_at: "",
     updated_at: "",
+    created_by: null,
+    updated_by: null,
     contact_count: 2,
     open_deal_count: 0,
     open_pipeline_value: 0,
@@ -107,6 +109,8 @@ export const ORGS: Organization[] = [
     notes: null,
     created_at: "",
     updated_at: "",
+    created_by: null,
+    updated_by: null,
     contact_count: 1,
     open_deal_count: 0,
     open_pipeline_value: 0,
@@ -128,6 +132,8 @@ const contact = (
   status: "lead",
   created_at: "",
   updated_at: "",
+  created_by: null,
+  updated_by: null,
 });
 
 export const CONTACTS = [
@@ -153,4 +159,6 @@ export const DEAL: Deal = {
   position: 1024,
   created_at: "",
   updated_at: "",
+  created_by: null,
+  updated_by: null,
 };

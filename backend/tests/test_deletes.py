@@ -1,4 +1,12 @@
-from backend.db import activities, contacts, deals, organizations, stage_changes
+from backend.db import (
+    activities,
+    contacts,
+    deals,
+    insert_row,
+    organizations,
+    stage_changes,
+    users,
+)
 from backend.services import deletes
 from backend.tests.factories import (
     STAMP,
@@ -11,9 +19,21 @@ from backend.tests.factories import (
     row,
 )
 
+USER = "user-who-deletes"
+
 
 def _world(conn):
     """Two organizations; the first has 2 contacts, 2 deals and a mix of activities."""
+    insert_row(
+        conn,
+        users,
+        {
+            "id": USER,
+            "name": "Del Eter",
+            "email": "d@example.com",
+            "last_seen_at": STAMP,
+        },
+    )
     org = make_org(conn, "Northwind")
     other_org = make_org(conn, "Contoso")
     ada = make_contact(conn, "Ada", organization_id=org)
@@ -55,12 +75,15 @@ def test_deleting_an_organization(conn):
     }
 
     before = count(conn, activities)
-    deletes.delete_organization(conn, w["org"])
+    deletes.delete_organization(conn, w["org"], USER)
 
     assert row(conn, organizations, w["org"]) is None
-    # Contacts are kept with no organization.
-    assert row(conn, contacts, w["ada"]).organization_id is None
-    assert row(conn, contacts, w["bob"]).organization_id is None
+    # Contacts are kept with no organization, last changed by the user who deleted it.
+    for key in ["ada", "bob"]:
+        kept = row(conn, contacts, w[key])
+        assert kept.organization_id is None
+        assert kept.updated_by == USER and kept.updated_at > STAMP
+    assert row(conn, contacts, w["loner"]).updated_by is None
     # Its deals and their deal-only activities are deleted, and the stage changes of those deals.
     assert (
         row(conn, deals, w["deal_a"]) is None and row(conn, deals, w["deal_b"]) is None
@@ -71,6 +94,7 @@ def test_deleting_an_organization(conn):
     # An activity also linked to a contact stays on the contact, without the deal.
     shared = row(conn, activities, w["a_and_ada"])
     assert (shared.contact_id, shared.deal_id) == (w["ada"], None)
+    assert shared.updated_by == USER
     # The counts match what was deleted. Other records are untouched.
     assert before - count(conn, activities) == impact["activities_deleted"]
     assert row(conn, deals, w["other_deal"]) is not None
@@ -83,16 +107,19 @@ def test_deleting_a_contact(conn):
     assert impact == {"deals_kept": 2, "activities_deleted": 1, "activities_kept": 2}
 
     before = count(conn, activities)
-    deletes.delete_contact(conn, w["ada"])
+    deletes.delete_contact(conn, w["ada"], USER)
 
     assert row(conn, contacts, w["ada"]) is None
     # Deals are kept with no main contact.
-    assert row(conn, deals, w["deal_a"]).main_contact_id is None
-    assert row(conn, deals, w["other_deal"]).main_contact_id is None
+    for key in ["deal_a", "other_deal"]:
+        kept = row(conn, deals, w[key])
+        assert kept.main_contact_id is None and kept.updated_by == USER
+    assert row(conn, deals, w["deal_b"]).updated_by is None
     # Contact-only activities are deleted; shared ones stay on the deal.
     assert row(conn, activities, w["ada_only"]) is None
     shared = row(conn, activities, w["a_and_ada"])
     assert (shared.contact_id, shared.deal_id) == (None, w["deal_a"])
+    assert shared.updated_by == USER
     assert row(conn, activities, w["ada_and_other"]).deal_id == w["other_deal"]
     assert before - count(conn, activities) == impact["activities_deleted"]
     assert row(conn, activities, w["loner_only"]) is not None
@@ -113,7 +140,7 @@ def test_deleting_a_deal(conn):
     }
 
     before = count(conn, activities)
-    deletes.delete_deal(conn, w["deal_a"])
+    deletes.delete_deal(conn, w["deal_a"], USER)
 
     assert row(conn, deals, w["deal_a"]) is None
     assert row(conn, activities, w["a_only"]) is None
@@ -121,7 +148,7 @@ def test_deleting_a_deal(conn):
     assert (shared.contact_id, shared.deal_id) == (w["ada"], None)
     assert before - count(conn, activities) == impact["activities_deleted"]
 
-    deletes.delete_deal(conn, w["deal_b"])
+    deletes.delete_deal(conn, w["deal_b"], USER)
     assert row(conn, stage_changes, w["sc_b"]) is None
     assert row(conn, stage_changes, w["sc_other"]) is not None
 
@@ -134,7 +161,7 @@ def test_a_delete_is_one_transaction():
         w = _world(setup)
     try:
         with db.transaction() as tx:
-            deletes.delete_organization(tx, w["org"])
+            deletes.delete_organization(tx, w["org"], USER)
             raise RuntimeError("stop half way")
     except RuntimeError:
         pass

@@ -19,6 +19,27 @@ export class ApiError extends Error {
   }
 }
 
+/** How requests learn the signed-in user's token, and what a 401 does. */
+export interface AuthHooks {
+  token: () => Promise<string | null>;
+  onUnauthorized: () => void;
+}
+
+let auth: AuthHooks | null = null;
+
+/** Called by the session: every request then carries its token. */
+export function connectAuth(hooks: AuthHooks | null) {
+  auth = hooks;
+}
+
+async function requestHeaders(body: unknown) {
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const token = await auth?.token();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
+}
+
 async function request<T>(
   method: string,
   path: string,
@@ -28,14 +49,19 @@ async function request<T>(
   try {
     response = await fetch(`/api${path}`, {
       method,
-      headers:
-        body === undefined ? undefined : { "Content-Type": "application/json" },
+      headers: await requestHeaders(body),
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
     throw new ApiError(0, [
       { field: null, message: "Couldn't reach Accountable's server." },
     ]);
+  }
+  if (response.status === 401 && auth) {
+    // The session has ended: the sign-in screen replaces the app, so the
+    // request never settles rather than raising an error toast on the way out.
+    auth.onUnauthorized();
+    return new Promise<T>(() => {});
   }
   if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => null);

@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { ApiError } from "../api/client";
 import { useContact } from "../api/hooks";
 import { LateBadge, StageBadge, StatusBadge } from "../components/Badges";
+import { AddedBy } from "../components/AddedBy";
 import { ConfirmDelete } from "../components/ConfirmDelete";
 import { ContactForm } from "../components/ContactForm";
 import { SidePanel } from "../components/SidePanel";
@@ -89,6 +90,7 @@ export function ContactPage() {
               </dd>
             </div>
           </dl>
+          <AddedBy record={contact} />
         </section>
 
         <div className={styles.stack}>

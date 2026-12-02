@@ -46,6 +46,7 @@ The sample data is fixed in code rather than random, so it's the same every time
 - Every change is saved by the time the request returns, so it survives a refresh and a restart.
 - The theme is the one setting kept in the browser rather than the database (decision 12). The session is kept in the browser too (`access.md`).
 - **Migrations:** changes to the tables are numbered migrations kept with the backend. On start, the backend applies any the database hasn't had yet, in order, each once, before it answers any request. If a migration fails, the app doesn't start, and the database is left as it was before that migration. The first migration makes today's tables, so a new database and the test databases go through the same steps.
+- A database that already has tables but no record of its migrations, such as a local SQLite file made before migrations existed (`data/accountable.db` or `data/test.db`), can't be upgraded. The app stops before it answers anything with "The database at <file or host> was made before the migrations and can't be upgraded. Delete the file, or point DATABASE_URL at an empty database, and start again." Those files are disposable: deleting one starts afresh.
 
 ## Commands
 
@@ -60,9 +61,9 @@ The sample data is fixed in code rather than random, so it's the same every time
 
 ## Deploying to Render
 
-- Accountable runs on Render's free plan as one web service, which answers at its onrender.com address. `render.yaml` in the repo describes it.
-- The service builds the frontend and installs the backend, then starts the backend, which applies the migrations, serves the built frontend for every address outside `/api`, and serves the API under `/api`.
+- Accountable runs on Render's free plan as one web service, which answers at its onrender.com address. `render.yaml` in the repo describes it. It runs in Render's Frankfurt region, which can't be changed once the service exists.
+- The service installs the backend (`uv sync`) and builds the frontend (`npm ci --ignore-scripts`, which leaves out the git hooks a deploy doesn't need, then `npm run build`), then starts the backend, which applies the migrations, serves the built frontend for every address outside `/api`, and serves the API under `/api`.
 - Render checks the service with `GET /api/health`.
-- `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` are entered in Render's dashboard. `render.yaml` names them without values. `TZ` is set in `render.yaml` to the team's time zone, for "today" (decision 8).
+- `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` are entered in Render's dashboard. `render.yaml` names them without values. `TZ` is set in `render.yaml` to the team's time zone, `Europe/Madrid`, for "today" (decision 8).
 - Render deploys each push to `main` once CI passes.
 - On the free plan the service sleeps after about 15 minutes with no requests, and the first request after that takes up to a minute while it wakes.

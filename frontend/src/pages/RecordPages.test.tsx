@@ -387,3 +387,80 @@ test("a missing deal shows the not-found page, and a failure says so", async () 
     await screen.findByText("Couldn't load this deal."),
   ).toBeInTheDocument();
 });
+
+// --- Who added it ----------------------------------------------------------------------------
+
+const MARIA = { id: "user-maria", name: "Maria Lopez" };
+const SAM = { id: "user-sam", name: "Sam Okafor" };
+const details = () => screen.getByRole("region", { name: "Details" });
+
+test("a record page says who added it, and not who changed it when nobody did", async () => {
+  fakeApi({
+    ...lists,
+    "/organizations/1": orgDetail({
+      created_at: "2026-03-12T10:00:00",
+      updated_at: "2026-03-12T10:00:00",
+      created_by: MARIA,
+      updated_by: MARIA,
+    }),
+  });
+  renderApp("/organizations/1");
+  await heading("Northwind Traders");
+  expect(within(details()).getByText(/^Added by/)).toHaveTextContent(
+    "Added by Maria Lopez, 12 Mar 2026",
+  );
+  expect(details()).not.toHaveTextContent("Last changed by");
+});
+
+test("a record page says who last changed it when someone else did", async () => {
+  fakeApi({
+    ...lists,
+    "/deals/5": aDeal({
+      created_at: "2026-03-12T10:00:00",
+      updated_at: "2026-03-14T16:20:00",
+      created_by: MARIA,
+      updated_by: SAM,
+    }),
+    "/deals/5/timeline": [],
+  });
+  renderApp("/deals/5");
+  await heading("Renewal");
+  expect(within(details()).getByText(/^Added by/)).toHaveTextContent(
+    "Added by Maria Lopez, 12 Mar 2026",
+  );
+  expect(within(details()).getByText(/^Last changed by/)).toHaveTextContent(
+    "Last changed by Sam Okafor, 14 Mar 2026",
+  );
+});
+
+test("a record page says who last changed it when they changed it later", async () => {
+  fakeApi({
+    ...lists,
+    "/contacts/10": contactDetail({
+      created_at: "2026-03-12T10:00:00",
+      updated_at: "2026-03-20T08:00:00",
+      created_by: MARIA,
+      updated_by: MARIA,
+    }),
+    "/contacts/10/timeline": [],
+  });
+  renderApp("/contacts/10");
+  await heading("Ada Lovelace");
+  expect(within(details()).getByText(/^Last changed by/)).toHaveTextContent(
+    "Last changed by Maria Lopez, 20 Mar 2026",
+  );
+});
+
+test("a sample-data record says it was added by the sample data", async () => {
+  fakeApi({
+    ...lists,
+    "/contacts/10": contactDetail(),
+    "/contacts/10/timeline": [],
+  });
+  renderApp("/contacts/10");
+  await heading("Ada Lovelace");
+  expect(within(details()).getByText(/^Added by/)).toHaveTextContent(
+    "Added by Sample data, 1 Jan 2026",
+  );
+  expect(details()).not.toHaveTextContent("Last changed by");
+});

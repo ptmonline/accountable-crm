@@ -75,7 +75,7 @@ Every color is a token, and every token has a light and a dark value. Tokens mar
 | `yellow-100` | `#FFEFA8` | same | The New stage, the lead status, "coming up" badges |
 | `yellow-200` | `#FFE066` | same | The Qualified stage, the area under the line chart |
 | `yellow-300` | `#FFD21F` | same | Main buttons, the current page in the sidebar, the initials in the top bar, the Proposal stage, the qualified status, chart bars |
-| `yellow-400` | `#F5B800` | same | The Negotiation stage, hover on main buttons |
+| `yellow-400` | `#F5B800` | same | The Negotiation stage, hover on main buttons and on the initials |
 | `yellow-600` | `#A67A00` | `#FFD21F` | Yellow chart marks that must show on panels (3.9:1 on white, 13.7:1 on black), such as points and thin bars |
 | `yellow-700` | `#8A6400` | `#FFD21F` | The rare yellow-toned text (5.4:1 on white; 9.9:1 on the dark page, 13.7:1 on dark panels) |
 | `on-yellow` | `#0A0A0A` | same | Text and icons on any yellow fill |
@@ -177,7 +177,7 @@ Charts:
   - "No account? Ask whoever runs Accountable to add you." in 13px `ink-muted`
 - **Search box:** a `panel` input, 36px tall with an 8px radius, a search icon on the left in `ink-muted`, and the placeholder in `ink-muted`. The focus ring is the usual one.
 - **Search results:** a dropdown the width of the box (at least 400px), in `panel` with a 12px radius and `shadow-lift`, up to 480px tall and scrolling beyond that. Group headings are small labels (12px, uppercase) in `ink-muted`. Each result is one row, 40px tall: the name in `ink` with the matching part in 600 weight, and its details after it in `ink-muted`; a deal adds its stage badge on the right. The highlighted result has a `yellow-50` fill. "Nothing matches" and errors show as one line of `ink-muted` text.
-- **Initials and the user menu:** the initials in a 32px circle of `yellow-300` with black 13px 600 letters, as a button. The menu opens below it, aligned to the right, in `panel` with a 12px radius and `shadow-lift`, like the rows' actions menus: the name in 14px 600 `ink` and the email in 13px `ink-muted` at the top, a divider in `line`, the small label "Theme" with Light, Dark and System as radio items (a sun, moon and monitor icon each, and a check beside the current one), another divider, and "Sign out" with a sign-out icon.
+- **Initials and the user menu:** the initials in a 32px circle of `yellow-300` with black 13px 600 letters, as a button, turning `yellow-400` on hover. The menu opens below it, aligned to the right, in `panel` with a 12px radius and `shadow-lift`, like the rows' actions menus: the name in 14px 600 `ink` and the email in 13px `ink-muted` at the top, a divider in `line`, the small label "Theme" (12px, uppercase, `ink-muted`) with Light, Dark and System as radio items (a sun, moon and monitor icon each, and a check beside the current one), another divider, and "Sign out" with a sign-out icon. The highlighted item has a `yellow-50` fill. With no display name, the email alone sits at the top.
 
 ## Tone
 

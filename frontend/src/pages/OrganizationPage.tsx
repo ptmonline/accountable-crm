@@ -4,6 +4,7 @@ import { ApiError } from "../api/client";
 import { useOrganization } from "../api/hooks";
 import type { OrganizationDetail } from "../api/types";
 import { LateBadge, StageBadge, StatusBadge } from "../components/Badges";
+import { AddedBy } from "../components/AddedBy";
 import { ConfirmDelete } from "../components/ConfirmDelete";
 import { ContactForm } from "../components/ContactForm";
 import { DealForm } from "../components/DealForm";
@@ -64,6 +65,7 @@ function DetailsSection({ org }: { org: OrganizationDetail }) {
           </dd>
         </div>
       </dl>
+      <AddedBy record={org} />
     </section>
   );
 }

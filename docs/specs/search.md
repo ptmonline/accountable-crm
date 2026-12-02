@@ -14,9 +14,10 @@ The search box in the top bar finds any organization, contact or deal. The table
   - a deal: its name, its organization and its stage badge
 - The part of the name that matches is in bold.
 - When nothing matches: "Nothing matches "acme"."
-- **Keyboard:** the down and up arrows move through the results across the groups, Enter opens the one highlighted, and Escape closes the dropdown, then clears the box on a second press. Clicking a result opens it too. Opening a result closes the dropdown and clears the box.
+- **Keyboard:** the down and up arrows move through the results across the groups, wrapping from the last to the first and back, Enter opens the one highlighted (with none highlighted, Enter does nothing), and Escape closes the dropdown, then clears the box on a second press. Clicking a result opens it too. Opening a result closes the dropdown and clears the box.
 - The dropdown closes when the box loses focus.
-- It's an ARIA combobox: the box announces how many results there are, and each result its kind and name, such as "Contact, Maria Lopez, Northwind Traders".
+- While a new search loads, the previous results stay in the dropdown until the new ones arrive, so it doesn't flash shut as you type.
+- It's an ARIA combobox named "Search" (the placeholder is only a hint): the box announces how many results there are, and each result its kind and name, such as "Contact, Maria Lopez, Northwind Traders".
 - If the search fails, the dropdown says "Couldn't search. Try again." instead of the results.
 
 ## The endpoint

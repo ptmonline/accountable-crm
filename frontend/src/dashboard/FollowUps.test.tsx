@@ -22,6 +22,8 @@ const item = (id: number, date: string, description: string): Activity => ({
   contact_name: "Ada Lovelace",
   deal_id: id === 2 ? 5 : null,
   deal_name: id === 2 ? "Renewal" : null,
+  created_by: null,
+  updated_by: null,
 });
 
 const data = {

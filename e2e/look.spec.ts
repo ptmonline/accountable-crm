@@ -1,10 +1,11 @@
 import {
+  allowProblems,
   test,
   expect,
   expectNoContrastFailures,
   useDarkMode,
 } from "./fixtures";
-import { reseed } from "./helpers";
+import { TEST_USER, reseed, signInForm } from "./helpers";
 
 test.beforeAll(() => reseed());
 
@@ -56,6 +57,60 @@ for (const mode of ["light", "dark"] as const) {
         page.getByRole("alertdialog").getByText("This can't be undone."),
       ).toBeVisible();
       await expectNoContrastFailures(page);
+    });
+
+    test(`axe finds no contrast failures in the open search results in ${mode} mode`, async ({
+      page,
+    }) => {
+      await page.goto("/");
+      await page
+        .getByRole("combobox", { name: "Search", exact: true })
+        .fill("an");
+      await expect(page.getByRole("option").first()).toBeVisible();
+      await page.keyboard.press("ArrowDown"); // the highlighted row too
+      await expect(page.getByRole("option").first()).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+      await expectNoContrastFailures(page);
+    });
+
+    test(`axe finds no contrast failures in the open user menu in ${mode} mode`, async ({
+      page,
+    }) => {
+      await page.goto("/");
+      await page
+        .getByRole("button", { name: `Account menu for ${TEST_USER.name}` })
+        .click();
+      await expect(page.getByRole("menu")).toBeVisible();
+      await expectNoContrastFailures(page);
+    });
+
+    test.describe("signed out", () => {
+      test.use({ signedInAs: null });
+
+      test(`axe finds no contrast failures on the sign-in screen in ${mode} mode`, async ({
+        page,
+        problems,
+      }) => {
+        await page.goto("/");
+        const form = signInForm(page);
+        await expect(form.heading).toBeVisible();
+        await expectNoContrastFailures(page);
+
+        await form.button.click(); // the required-field messages
+        await expect(page.getByText("Enter your email")).toBeVisible();
+        await expectNoContrastFailures(page);
+
+        await form.email.fill(TEST_USER.email);
+        await form.password.fill("not-the-password");
+        await form.button.click();
+        await expect(
+          page.getByText("That email and password don't match."),
+        ).toBeVisible();
+        await expectNoContrastFailures(page);
+        allowProblems(problems, /401/); // the refused sign-in
+      });
     });
   });
 }

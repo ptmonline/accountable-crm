@@ -5,7 +5,19 @@ export type ContactStatus = "lead" | "qualified" | "customer";
 export type ActivityType = "note" | "call" | "email";
 export type FollowUpState = "overdue" | "coming_up" | "later" | "done" | null;
 
-export interface Organization {
+/** A signed-in user, as named on the records they added or changed. */
+export interface UserRef {
+  id: string;
+  name: string;
+}
+
+/** Who added a record and who last changed it. Null for the sample data. */
+export interface AddedBy {
+  created_by: UserRef | null;
+  updated_by: UserRef | null;
+}
+
+export interface Organization extends AddedBy {
   id: number;
   name: string;
   website: string | null;
@@ -18,7 +30,7 @@ export interface Organization {
   open_pipeline_value: number;
 }
 
-export interface Contact {
+export interface Contact extends AddedBy {
   id: number;
   name: string;
   email: string | null;
@@ -31,7 +43,7 @@ export interface Contact {
   updated_at: string;
 }
 
-export interface Deal {
+export interface Deal extends AddedBy {
   id: number;
   name: string;
   organization_id: number;
@@ -58,7 +70,7 @@ export interface ContactDetail extends Contact {
   deals: Deal[];
 }
 
-export interface Activity {
+export interface Activity extends AddedBy {
   kind: "activity";
   at: string;
   id: number;

@@ -1,29 +1,34 @@
-"""The FastAPI app: the routers, the error shapes, and the database set-up on start."""
+"""The FastAPI app: start-up, the routers behind sign-in, the error shapes, and the built frontend."""
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from starlette.exceptions import HTTPException
 
-from backend import config, db, schemas
+from backend import config, migrate, schemas, test_sign_in
+from backend.auth import current_user
 from backend.errors import FieldError, NotFound
 from backend.routers import (
     activities,
+    auth,
     contacts,
     dashboard,
     deals,
     organizations,
     pipeline,
+    search,
 )
+
+FRONTEND_DIST = config.ROOT / "frontend" / "dist"
+SIGNED_IN = [Depends(current_user)]
 
 
 def prepare_database() -> None:
-    """Creates the tables, and fills in the sample data when the database is new."""
-    is_new = not config.db_path().exists()
-    db.create_all()
-    if is_new:
+    """Applies the migrations, and fills in the sample data when the database had no tables."""
+    if migrate.upgrade():
         from backend.seed import load_sample_data
 
         load_sample_data()
@@ -35,22 +40,75 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="Accountable", lifespan=lifespan)
+def create_app(frontend_dist: Path = FRONTEND_DIST) -> FastAPI:
+    """The app, with the test sign-in route only when the setting is on.
 
-for module in (organizations, contacts, deals, activities, pipeline, dashboard):
-    app.include_router(module.router)
+    The test sign-in's check runs here, as the app is made, so a refusal stops uvicorn
+    before it starts, with the message and no traceback.
+    """
+    test_sign_in.check_allowed()
+    app = FastAPI(title="Accountable", lifespan=lifespan)
+    for error, handler in ERROR_HANDLERS:
+        app.exception_handler(error)(handler)
+    app.get("/api/health")(health)
+    app.include_router(auth.router)
+    if config.test_sign_in():
+        app.include_router(auth.test_router)
+    for module in (
+        organizations,
+        contacts,
+        deals,
+        activities,
+        pipeline,
+        dashboard,
+        search,
+    ):
+        app.include_router(module.router, dependencies=SIGNED_IN)
+    app.include_router(_unknown_api, dependencies=SIGNED_IN)
+    if frontend_dist.is_dir():
+        app.include_router(_frontend(frontend_dist))
+    return app
 
 
-@app.get("/api/health")
 def health() -> dict:
     return {"status": "ok"}
+
+
+# Any other address under /api is a 404, but only to someone signed in.
+_unknown_api = APIRouter()
+
+
+@_unknown_api.api_route(
+    "/api/{rest:path}",
+    methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    include_in_schema=False,
+)
+def unknown_api() -> None:
+    raise HTTPException(status_code=404)
+
+
+def _frontend(dist: Path) -> APIRouter:
+    """Serves the built frontend's files, and index.html for the app's own addresses."""
+    router = APIRouter()
+    root = dist.resolve()
+
+    @router.get("/{path:path}", include_in_schema=False)
+    def frontend_file(path: str) -> FileResponse:
+        if path.split("/")[0] == "api":
+            raise HTTPException(status_code=404)
+        file = (root / path).resolve()
+        if path and file.is_file() and file.is_relative_to(root):
+            return FileResponse(file)
+        # The app's own addresses get the page, which must never be cached across deploys.
+        return FileResponse(root / "index.html", headers={"Cache-Control": "no-cache"})
+
+    return router
 
 
 def _errors(status: int, errors: list[dict]) -> JSONResponse:
     return JSONResponse(status_code=status, content={"errors": errors})
 
 
-@app.exception_handler(RequestValidationError)
 async def validation_error(
     _request: Request, exc: RequestValidationError
 ) -> JSONResponse:
@@ -79,17 +137,25 @@ async def validation_error(
     return _errors(422, errors)
 
 
-@app.exception_handler(FieldError)
 async def field_error(_request: Request, exc: FieldError) -> JSONResponse:
     return _errors(422, [{"field": exc.field, "message": exc.message}])
 
 
-@app.exception_handler(NotFound)
 async def not_found(_request: Request, exc: NotFound) -> JSONResponse:
     return _errors(404, [{"field": None, "message": exc.message}])
 
 
-@app.exception_handler(HTTPException)
 async def http_error(_request: Request, exc: HTTPException) -> JSONResponse:
     message = "Not found" if exc.status_code == 404 else str(exc.detail)
     return _errors(exc.status_code, [{"field": None, "message": message}])
+
+
+ERROR_HANDLERS = [
+    (RequestValidationError, validation_error),
+    (FieldError, field_error),
+    (NotFound, not_found),
+    (HTTPException, http_error),
+]
+
+
+app = create_app()

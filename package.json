@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "version": "0.1.0",
-  "description": "Accountable: a sales CRM for one person, running locally",
+  "description": "Accountable: a sales CRM for a small team",
   "workspaces": [
     "frontend"
   ],
@@ -11,8 +11,11 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "concurrently --kill-others-on-fail --names api,web --prefix-colors yellow,cyan \"node scripts/run-backend.mjs --reload\" \"npm run dev --workspace frontend\"",
-    "seed": "uv run python -m backend.seed",
+    "dev": "concurrently --kill-others-on-fail --names api,web --prefix-colors yellow,cyan \"node scripts/run-backend.mjs --env --reload\" \"npm run dev --workspace frontend\"",
+    "dev:test": "node scripts/dev-test.mjs",
+    "build": "npm run build --workspace frontend",
+    "start": "node scripts/run-backend.mjs --env",
+    "seed": "node scripts/with-env.mjs uv run python -m backend.seed",
     "test": "node scripts/run-tests.mjs",
     "test:frontend": "npm run test:coverage --workspace frontend",
     "test:backend": "uv run pytest --cov --cov-report=term-missing:skip-covered",

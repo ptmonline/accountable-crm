@@ -1,0 +1,13 @@
+.addedBy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 24px;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.date {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}

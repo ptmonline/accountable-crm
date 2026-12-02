@@ -1,0 +1,102 @@
+.box {
+  position: relative;
+  width: 100%;
+}
+
+.box > svg {
+  position: absolute;
+  left: 12px;
+  top: 18px;
+  transform: translateY(-50%);
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.input {
+  padding-left: 36px;
+  border-color: transparent;
+  box-shadow: var(--shadow);
+}
+
+/* The browser's own clear button: Escape does that job. */
+.input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  padding: 6px;
+  background: var(--panel);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-lift);
+}
+
+.group + .group {
+  margin-top: 6px;
+}
+
+.heading {
+  padding: 8px 10px 4px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.option:hover,
+.active {
+  background: var(--yellow-50);
+}
+
+.name {
+  flex: none;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.match {
+  font-weight: 700;
+}
+
+.detail {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.option > :global(.badge) {
+  margin-left: auto;
+  flex: none;
+}
+
+.message {
+  margin: 0;
+  padding: 10px;
+  font-size: 14px;
+  color: var(--ink-muted);
+}

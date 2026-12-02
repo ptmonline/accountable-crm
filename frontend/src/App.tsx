@@ -1,7 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useState } from "react";
 import { BrowserRouter, Outlet, Route, Routes } from "react-router";
 import { Sidebar } from "./components/Sidebar";
 import { ToastProvider } from "./components/Toast";
+import { TopBar } from "./components/TopBar";
 import { ContactPage } from "./pages/ContactPage";
 import { ContactsPage } from "./pages/ContactsPage";
 import { DashboardPage } from "./pages/DashboardPage";
@@ -25,15 +27,16 @@ export function makeQueryClient() {
   });
 }
 
-const queryClient = makeQueryClient();
-
 function Layout() {
   return (
     <>
       <Sidebar />
-      <main className={styles.main}>
-        <Outlet />
-      </main>
+      <div className={styles.shell}>
+        <TopBar />
+        <main>
+          <Outlet />
+        </main>
+      </div>
     </>
   );
 }
@@ -56,7 +59,10 @@ export function AppRoutes() {
   );
 }
 
+/** One QueryClient per mount: remounting the app (after a sign-out, or a
+ * sign-in as someone else) starts with an empty cache. */
 export function App() {
+  const [queryClient] = useState(makeQueryClient);
   return (
     <QueryClientProvider client={queryClient}>
       <ToastProvider>

@@ -8,6 +8,7 @@ from sqlalchemy import Connection, Select, select, update
 from backend import clock
 from backend.db import activities, contacts, deals, insert_row, stage_changes
 from backend.errors import FieldError, NotFound
+from backend.services.users import change_stamps, new_stamps, user_refs, with_users
 
 COMING_UP_DAYS = 14
 
@@ -26,8 +27,8 @@ def follow_up_state(follow_up_date: date | None, done: bool, today: date) -> str
 
 
 def activity_query() -> Select:
-    """Activities with the names of their contact and deal."""
-    return select(
+    """Activities with the names of their contact and deal, and of who added and changed them."""
+    query = select(
         activities,
         contacts.c.name.label("contact_name"),
         deals.c.name.label("deal_name"),
@@ -36,6 +37,7 @@ def activity_query() -> Select:
             contacts, activities.c.contact_id == contacts.c.id
         ).outerjoin(deals, activities.c.deal_id == deals.c.id)
     )
+    return with_users(query, activities)
 
 
 def activity_item(row: Any, today: date) -> dict[str, Any]:
@@ -53,6 +55,7 @@ def activity_item(row: Any, today: date) -> dict[str, Any]:
         "contact_name": row.contact_name,
         "deal_id": row.deal_id,
         "deal_name": row.deal_name,
+        **user_refs(row),
     }
 
 
@@ -108,22 +111,23 @@ def _check_links(conn: Connection, contact_id: int | None, deal_id: int | None) 
         raise FieldError("deal_id", "That deal doesn't exist")
 
 
-def create_activity(conn: Connection, data: dict[str, Any]) -> dict[str, Any]:
+def create_activity(
+    conn: Connection, data: dict[str, Any], user_id: str
+) -> dict[str, Any]:
     _check_links(conn, data.get("contact_id"), data.get("deal_id"))
     stamp = clock.now()
     values = {
         "occurred_at": stamp,
         "done": False,
         **data,
-        "created_at": stamp,
-        "updated_at": stamp,
+        **new_stamps(user_id, stamp),
     }
     activity_id = insert_row(conn, activities, values)
     return get_activity(conn, activity_id)
 
 
 def update_activity(
-    conn: Connection, activity_id: int, changes: dict[str, Any]
+    conn: Connection, activity_id: int, changes: dict[str, Any], user_id: str
 ) -> dict[str, Any]:
     current = conn.execute(
         select(activities).where(activities.c.id == activity_id)
@@ -136,6 +140,6 @@ def update_activity(
         conn.execute(
             update(activities)
             .where(activities.c.id == activity_id)
-            .values(**changes, updated_at=clock.now())
+            .values(**changes, **change_stamps(user_id))
         )
     return get_activity(conn, activity_id)

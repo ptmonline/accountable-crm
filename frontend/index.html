@@ -6,16 +6,27 @@
     <link rel="icon" href="data:," />
     <title>Accountable</title>
     <script>
-      // Sets the saved light or dark mode before anything draws, so dark mode never
-      // flashes light. The key is THEME_KEY in src/lib/theme.ts.
-      try {
-        document.documentElement.dataset.theme =
-          localStorage.getItem("accountable-theme") === "dark"
-            ? "dark"
-            : "light";
-      } catch {
-        document.documentElement.dataset.theme = "light";
-      }
+      // Sets the saved light, dark or System mode before anything draws, so dark mode
+      // never flashes light. Nothing saved, an unknown value or unreadable storage
+      // means System, which follows the device. The key is THEME_KEY in
+      // src/lib/theme.ts; from here on src/lib/useTheme.ts keeps the mode up to date.
+      (function () {
+        var choice = null;
+        try {
+          choice = localStorage.getItem("accountable-theme");
+        } catch (e) {
+          // Storage is blocked: System.
+        }
+        var dark = choice === "dark";
+        if (choice !== "light" && choice !== "dark") {
+          try {
+            dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          } catch (e) {
+            dark = false;
+          }
+        }
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      })();
     </script>
   </head>
   <body>

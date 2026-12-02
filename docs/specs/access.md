@@ -21,24 +21,24 @@ Signing in and out, who the users are, the user menu, and how the app records wh
 ## Sessions
 
 - The browser keeps the session, so a reload, a new tab or a restart stays signed in until the user signs out or the session ends. The browser refreshes the token before it runs out.
-- If the API refuses a request because the session has ended, the app shows the sign-in screen with "Your session has ended. Sign in again." Unsaved form input is lost.
+- If the API refuses a request because the session has ended, the app shows the sign-in screen with "Your session has ended. Sign in again." under the "Sign in" button, where a failed sign-in's message goes. Unsaved form input is lost.
 - Signing out ends the session in the browser and on Supabase, clears every record the app was holding in memory, and shows the sign-in screen. The theme choice stays (`theme.md`).
-- Every API route refuses a request with no valid token, answering 401 with "Sign in to continue". The only routes open without a token are `GET /api/health`, which Render uses to check the app is up, and `GET /api/auth/config`, which tells the sign-in screen how to reach Supabase.
+- Every API route refuses a request with no valid token, answering 401 with "Sign in to continue". The only routes open without a token are `GET /api/health`, which Render uses to check the app is up, `GET /api/auth/config`, which tells the sign-in screen how to reach Supabase, and, only when the test sign-in is on (decision 16), `POST /api/auth/test-sign-in`.
 
 ## The top bar and the user menu
 
 - A top bar runs across the main area, beside the sidebar, on every page: the search box (`search.md`) on the left and the user's initials on the right.
 - **Initials:** the first letter of the first and last words of the display name, such as "ML" for "Maria Lopez", or the one letter of a one-word name. With no display name, the first letter of the email. Always in capitals.
 - Clicking the initials, or Enter or Space on them, opens the menu. From top to bottom:
-  - the user's display name and email, as text, not a menu item
+  - the user's display name and email, as text, not a menu item; with no display name, just the email
   - "Theme", with three choices, Light, Dark and System, the current one checked (`theme.md`)
   - "Sign out"
-- The menu is a real menu for keyboards and screen readers: the arrow keys move through it, Escape closes it, and the button announces "Account menu for Maria Lopez".
+- The menu is a real menu for keyboards and screen readers: the arrow keys move through it, Escape closes it, and the button announces "Account menu for Maria Lopez", or the email when there's no display name. Picking a theme or "Sign out" closes the menu.
 
 ## Who added and changed each record
 
 - Each organization, contact, deal and activity records who added it and who last changed it, alongside the created and updated times it already had.
-- **Who added it** is the signed-in user who created it. **Who last changed it** is the user whose save last changed it: an edit, a drag on the board, marking a follow-up done, or a change the app made because of what they did, such as a main contact cleared when a contact moved to another organization (decision 6) or an organization cleared from contacts when it was deleted. Renumbering the positions in a pipeline column isn't a change to those deals.
+- **Who added it** is the signed-in user who created it. **Who last changed it** is the user whose save last changed it: an edit, a drag on the board, marking a follow-up done, or a change the app made because of what they did, such as a main contact cleared when a contact moved to another organization (decision 6), or a link cleared by a delete. A delete marks every record whose link it clears as last changed by the person who deleted: the contacts of a deleted organization, the deals whose main contact was a deleted contact, the activities of a deleted contact, and the activities of a deleted deal (including the deals deleted with their organization). Renumbering the positions in a pipeline column isn't a change to those deals.
 - A new record's "last changed" is its creator and its created time.
 - Records from the sample data have no user. They show "Sample data" as who added them, until someone changes them.
 - Where it shows: in the details panel of every record page (`records.md`), and on every activity in the timeline (`activities.md`). Stage-change entries don't record a user.

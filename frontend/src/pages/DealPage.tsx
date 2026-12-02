@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { ApiError } from "../api/client";
 import { useDeal, useUpdateDeal } from "../api/hooks";
 import { LateBadge, StageBadge } from "../components/Badges";
+import { AddedBy } from "../components/AddedBy";
 import { ConfirmDelete } from "../components/ConfirmDelete";
 import { DealForm } from "../components/DealForm";
 import { SidePanel } from "../components/SidePanel";
@@ -131,6 +132,7 @@ export function DealPage() {
               </dd>
             </div>
           </dl>
+          <AddedBy record={deal} />
         </section>
         <div className={styles.stack}>
           <TimelineSection

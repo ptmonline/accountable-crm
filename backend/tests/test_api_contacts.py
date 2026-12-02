@@ -13,6 +13,7 @@ def test_create_with_defaults_and_joined_organization_name(client):
     body = contact.json()
     assert body["status"] == "lead"
     assert body["organization_name"] == "Northwind"
+    assert body["created_by"]["name"] == body["updated_by"]["name"] == "Test User"
 
     listed = client.get("/api/contacts").json()
     assert listed[0]["organization_name"] == "Northwind"

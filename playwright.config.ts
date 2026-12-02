@@ -1,11 +1,10 @@
 import { defineConfig } from "@playwright/test";
+import { testEnv } from "./e2e/helpers";
 
-// The end-to-end tests run their own backend and frontend, on their own ports,
-// against their own database, with "today" fixed. They never touch data/accountable.db.
-export const TEST_ENV = {
-  ACCOUNTABLE_DB: "data/test.db",
-  ACCOUNTABLE_TODAY: "2026-11-27",
-};
+// The end-to-end tests run their own backend and frontend, on their own ports, against their
+// own SQLite database, with "today" fixed and the test sign-in on (decision 16). Nothing comes
+// from `.env`: run-backend.mjs reads it only with --env, and the Supabase settings are blanked.
+// They never touch data/accountable.db or Supabase.
 const BACKEND_PORT = "8001";
 const FRONTEND_PORT = 5174;
 
@@ -29,7 +28,7 @@ export default defineConfig({
     {
       command: "node scripts/run-backend.mjs",
       url: `http://127.0.0.1:${BACKEND_PORT}/api/health`,
-      env: { ...TEST_ENV, ACCOUNTABLE_PORT: BACKEND_PORT },
+      env: { ...testEnv(), ACCOUNTABLE_PORT: BACKEND_PORT },
       reuseExistingServer: false,
       timeout: 60_000,
     },

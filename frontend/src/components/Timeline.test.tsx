@@ -24,8 +24,12 @@ const activity = (
   contact_name: "Ada Lovelace",
   deal_id: 5,
   deal_name: "Renewal",
+  created_by: null,
+  updated_by: null,
   ...extra,
 });
+
+const MARIA = { id: "user-maria", name: "Maria Lopez" };
 
 const items: TimelineItem[] = [
   activity(1, "2026-11-01T10:00:00", "Old call"),
@@ -42,6 +46,8 @@ const items: TimelineItem[] = [
     type: "email",
     follow_up_date: "2026-11-24",
     follow_up_state: "overdue",
+    created_by: MARIA,
+    updated_by: MARIA,
   }),
   activity(4, "2026-11-20T09:00:00", "Same time, newer id"),
 ];
@@ -107,6 +113,17 @@ test("each entry links to the other record", () => {
     "href",
     "/deals/5",
   );
+});
+
+test("each activity shows who added it, and stage changes don't", () => {
+  setup();
+  const [stageChange, newer, quote, old] = within(
+    screen.getByRole("list", { name: "Timeline" }),
+  ).getAllByRole("listitem");
+  expect(stageChange).not.toHaveTextContent("Added by");
+  expect(within(quote).getByText("Added by Maria Lopez")).toBeInTheDocument();
+  expect(within(newer).getByText("Added by Sample data")).toBeInTheDocument();
+  expect(within(old).getByText("Added by Sample data")).toBeInTheDocument();
 });
 
 test("an empty timeline says what to do", () => {

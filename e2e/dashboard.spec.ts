@@ -1,5 +1,5 @@
 import { test, expect } from "./fixtures";
-import { dollars, fromToday, reseed } from "./helpers";
+import { apiToken, dollars, fromToday, reseed } from "./helpers";
 
 test.beforeEach(() => reseed());
 
@@ -7,7 +7,11 @@ test("the dashboard's figures match the API for the seeded data", async ({
   page,
 }) => {
   await page.goto("/");
-  const api = await (await page.request.get("/api/dashboard")).json();
+  const api = await (
+    await page.request.get("/api/dashboard", {
+      headers: { Authorization: `Bearer ${await apiToken()}` },
+    })
+  ).json();
   const h = api.headline;
   const money = (n: number) => `US$ ${n.toLocaleString("en-US")}`;
   await expect(page.getByTestId("revenue-12m")).toHaveText(

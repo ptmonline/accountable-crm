@@ -9,7 +9,7 @@ The colors each mode uses are under "Colors" in `design.md`, and the user menu t
 
 ## Behavior
 
-- The theme is chosen in the user menu under the initials in the top bar (`access.md`), with three choices: Light, Dark and System. The current choice is checked.
+- The theme is chosen in the user menu under the initials in the top bar (`access.md`), with three choices: Light, Dark and System. The current choice is checked, and picking one closes the menu.
 - Choosing one switches the whole app at once, without a reload: every section, record page, chart, side panel, dialog, menu, tooltip and toast.
 - On System, the app shows light or dark to match the device, and switches at once when the device's setting changes, with no reload.
 - The choice is remembered (decision 12). A reload, a new tab or a restart opens with the choice last made.

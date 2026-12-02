@@ -36,6 +36,8 @@ def test_create_update_mark_done_and_delete(client):
     assert activity["occurred_at"] == "2026-11-27T10:15:00"
     assert activity["contact_name"] == "Ada" and activity["deal_name"] == "Renewal"
     assert activity["follow_up_state"] == "coming_up" and activity["done"] is False
+    assert activity["created_by"]["name"] == "Test User"
+    assert activity["updated_by"] == activity["created_by"]
 
     done = client.patch(f"/api/activities/{activity['id']}", json={"done": True}).json()
     assert done["done"] is True and done["follow_up_state"] == "done"

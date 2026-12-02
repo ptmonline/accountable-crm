@@ -1,0 +1,31 @@
+# Render Blueprint: Accountable as one web service on the free plan (docs/specs/platform.md).
+# The backend serves the built frontend and the API from the same address.
+# Render adds uv to the Python runtime because the repo has uv.lock. The Python runtime has
+# Node and npm too; .nvmrc gives the Node version, and NODE_VERSION repeats it.
+# `npm ci --ignore-scripts` skips the "prepare" script (`lefthook install`, the git hooks),
+# which a deploy doesn't need; no other package needs an install script.
+# DATABASE_URL, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY are entered in Render's dashboard.
+services:
+  - type: web
+    name: accountable
+    runtime: python
+    plan: free
+    region: frankfurt # can't be changed once the service exists
+    branch: main
+    autoDeployTrigger: checksPass
+    buildCommand: uv sync --frozen --no-dev && npm ci --ignore-scripts && npm run build
+    startCommand: uv run --no-sync uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.16
+      - key: NODE_VERSION
+        value: "26"
+      - key: TZ
+        value: Europe/Madrid
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

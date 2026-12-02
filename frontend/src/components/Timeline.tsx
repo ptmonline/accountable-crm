@@ -9,6 +9,7 @@ import {
 import type { Activity, TimelineItem } from "../api/types";
 import { formatDateTime } from "../lib/format";
 import { ActivityForm } from "./ActivityForm";
+import { userName } from "./AddedBy";
 import { FollowUpBadge } from "./Badges";
 import { Icon, type IconName } from "./Icon";
 import { SidePanel } from "./SidePanel";
@@ -88,6 +89,7 @@ export function Timeline({
                 <span className={styles.when}>
                   {formatDateTime(item.occurred_at)}
                 </span>
+                <span>Added by {userName(item.created_by)}</span>
                 {viewpoint === "deal" && item.contact_id && (
                   <span>
                     with{" "}

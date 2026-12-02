@@ -1,11 +1,13 @@
-"""The database: the engine, the five tables, and a transaction helper.
+"""The database: the engine, the tables, and a transaction helper.
 
-SQLAlchemy Core only. Foreign keys are on, and nothing cascades in SQL:
-the delete rules live in services/deletes.py.
+SQLAlchemy Core only, on Postgres in use and SQLite in the tests. Foreign keys are on, and
+nothing cascades in SQL: the delete rules live in services/deletes.py. The migrations in
+backend/migrations make the tables; these definitions are what the code queries.
 """
 
 from collections.abc import Generator
 from contextlib import contextmanager
+from pathlib import Path
 from typing import Any
 
 from sqlalchemy import (
@@ -26,18 +28,33 @@ from sqlalchemy import (
     Text,
     create_engine,
     event,
+    false,
     insert,
 )
+from sqlalchemy.engine import make_url
 
 from backend import config
 
 metadata = MetaData()
 
 
+users = Table(
+    "users",
+    metadata,
+    Column("id", String, primary_key=True),  # the Supabase user id
+    Column("name", String),
+    Column("email", String, nullable=False),
+    Column("last_seen_at", DateTime, nullable=False),
+)
+
+
 def _timestamps() -> list[Column]:
+    """When the record was added and last changed, and by whom (empty for the sample data)."""
     return [
         Column("created_at", DateTime, nullable=False),
         Column("updated_at", DateTime, nullable=False),
+        Column("created_by", String, ForeignKey("users.id")),
+        Column("updated_by", String, ForeignKey("users.id")),
     ]
 
 
@@ -106,7 +123,7 @@ activities = Table(
     Column("description", Text, nullable=False),
     Column("occurred_at", DateTime, nullable=False),
     Column("follow_up_date", Date),
-    Column("done", Boolean, nullable=False, server_default="0"),
+    Column("done", Boolean, nullable=False, server_default=false()),
     *_timestamps(),
     CheckConstraint("type IN ('note', 'call', 'email')", name="activity_type"),
     CheckConstraint(
@@ -124,30 +141,43 @@ stage_changes = Table(
     Column("changed_at", DateTime, nullable=False),
 )
 
+# The five record tables, in the order they're filled. `users` is apart: the seed keeps it.
 ALL_TABLES = [organizations, contacts, deals, activities, stage_changes]
 
 _engines: dict[str, Engine] = {}
 
 
 def get_engine() -> Engine:
-    """One engine per database file, made on first use. Creates the data folder if it's missing."""
-    path = config.db_path()
-    key = str(path)
-    if key not in _engines:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        engine = create_engine(
-            f"sqlite:///{path}",
-            connect_args={"check_same_thread": False, "timeout": 15},
-        )
+    """One engine per DATABASE_URL, made on first use."""
+    url = config.database_url()
+    if url not in _engines:
+        _engines[url] = _make_engine(url)
+    return _engines[url]
 
-        @event.listens_for(engine, "connect")
-        def _turn_on_foreign_keys(dbapi_connection, _record):
-            cursor = dbapi_connection.cursor()
-            cursor.execute("PRAGMA foreign_keys = ON")
-            cursor.close()
 
-        _engines[key] = engine
-    return _engines[key]
+def _make_engine(url: str) -> Engine:
+    if make_url(url).get_backend_name() == "sqlite":
+        return _make_sqlite_engine(url)
+    # Supabase's session pooler allows few connections; pre-ping recovers dropped ones.
+    return create_engine(url, pool_size=5, max_overflow=0, pool_pre_ping=True)
+
+
+def _make_sqlite_engine(url: str) -> Engine:
+    """Creates the file's folder if it's missing, and turns foreign keys on."""
+    database = make_url(url).database
+    if database and database != ":memory:":
+        Path(database).parent.mkdir(parents=True, exist_ok=True)
+    engine = create_engine(
+        url, connect_args={"check_same_thread": False, "timeout": 15}
+    )
+
+    @event.listens_for(engine, "connect")
+    def _turn_on_foreign_keys(dbapi_connection, _record):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA foreign_keys = ON")
+        cursor.close()
+
+    return engine
 
 
 def dispose_engines() -> None:
@@ -155,10 +185,6 @@ def dispose_engines() -> None:
     for engine in _engines.values():
         engine.dispose()
     _engines.clear()
-
-
-def create_all() -> None:
-    metadata.create_all(get_engine())
 
 
 def insert_row(conn: Connection, table: Table, values: dict[str, Any]) -> int:

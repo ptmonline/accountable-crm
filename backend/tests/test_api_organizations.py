@@ -16,6 +16,8 @@ def test_create_get_update_and_list(client):
     assert org["name"] == "Northwind Traders"
     assert org["notes"] == "Long-time customer"
     assert org["created_at"].count("T") == 1 and len(org["created_at"]) == 19
+    assert org["created_by"]["name"] == "Test User"
+    assert org["updated_by"] == org["created_by"]
 
     got = client.get(f"/api/organizations/{org['id']}").json()
     assert got["contacts"] == [] and got["deals"] == []
@@ -34,6 +36,7 @@ def test_create_get_update_and_list(client):
 
     listed = client.get("/api/organizations").json()
     assert [o["name"] for o in listed] == ["Northwind Traders"]
+    assert listed[0]["created_by"] == org["created_by"]
 
 
 def test_list_has_counts_and_open_pipeline(client):

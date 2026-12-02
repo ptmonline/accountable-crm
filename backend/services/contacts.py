@@ -7,20 +7,22 @@ from sqlalchemy import Connection, Select, func, select, update
 from backend import clock
 from backend.db import contacts, deals, insert_row, organizations
 from backend.errors import FieldError, NotFound
+from backend.services.users import change_stamps, new_stamps, record_dict, with_users
 
 
 def contact_query() -> Select:
-    return select(
+    query = select(
         contacts, organizations.c.name.label("organization_name")
     ).select_from(
         contacts.outerjoin(
             organizations, contacts.c.organization_id == organizations.c.id
         )
     )
+    return with_users(query, contacts)
 
 
 def contact_dict(row: Any) -> dict[str, Any]:
-    return dict(row._mapping)
+    return record_dict(row)
 
 
 def list_contacts(conn: Connection) -> list[dict[str, Any]]:
@@ -62,17 +64,16 @@ def _check_organization(conn: Connection, organization_id: int | None) -> None:
         raise FieldError("organization_id", "That organization doesn't exist")
 
 
-def create_contact(conn: Connection, data: dict[str, Any]) -> dict[str, Any]:
+def create_contact(
+    conn: Connection, data: dict[str, Any], user_id: str
+) -> dict[str, Any]:
     _check_organization(conn, data.get("organization_id"))
-    stamp = clock.now()
-    new_id = insert_row(
-        conn, contacts, {**data, "created_at": stamp, "updated_at": stamp}
-    )
+    new_id = insert_row(conn, contacts, {**data, **new_stamps(user_id)})
     return get_contact(conn, new_id, with_links=False)
 
 
 def update_contact(
-    conn: Connection, contact_id: int, changes: dict[str, Any]
+    conn: Connection, contact_id: int, changes: dict[str, Any], user_id: str
 ) -> dict[str, Any]:
     if (
         conn.execute(select(contacts.c.id).where(contacts.c.id == contact_id)).first()
@@ -91,12 +92,12 @@ def update_contact(
         conn.execute(
             update(deals)
             .where(at_other_organization)
-            .values(main_contact_id=None, updated_at=clock.now())
+            .values(main_contact_id=None, **change_stamps(user_id))
         )
     if changes:
         conn.execute(
             update(contacts)
             .where(contacts.c.id == contact_id)
-            .values(**changes, updated_at=clock.now())
+            .values(**changes, **change_stamps(user_id))
         )
     return get_contact(conn, contact_id, with_links=False)

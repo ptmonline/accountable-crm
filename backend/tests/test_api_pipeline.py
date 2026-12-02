@@ -65,6 +65,7 @@ def test_move_to_another_column(client):
         },
     ).json()
     assert moved["stage"] == "Proposal" and moved["probability"] == 50
+    assert moved["updated_by"]["name"] == "Test User"
     proposal = client.get("/api/pipeline").json()["columns"][2]
     assert [d["name"] for d in proposal["deals"]] == ["A", "N", "B", "C"]
     timeline = client.get(f"/api/deals/{deals['n']['id']}/timeline").json()

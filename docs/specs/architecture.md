@@ -10,11 +10,12 @@ How the code is organized, and what the tests cover. How the mode is applied in 
 - Pydantic models for requests and responses.
 - The stage rules, delete rules and position rules sit in a service layer, so the board and the edit form share them.
 - The database comes from `DATABASE_URL` (`platform.md`). The tests point it at a SQLite file of their own.
+- **Migrations** are Alembic's, in `backend/migrations/versions/`, numbered from `0001_initial.py`. `backend/migrate.py` applies them in code on start, with no `alembic.ini`. There's no `script.py.mako` template, so a new migration is written by hand, copying the shape of the last one, rather than made with `alembic revision`.
 - In use, the backend also serves the built frontend from `frontend/dist`: any address outside `/api` that isn't a file gets `index.html`, so the app's own addresses work on a reload.
 
 ### Signing in
 
-- **Every route checks the token,** through one shared dependency, except `GET /api/health` and `GET /api/auth/config`. A missing, malformed, expired or wrongly signed token answers 401 with `{"errors": [{"field": null, "message": "Sign in to continue"}]}`.
+- **Every route checks the token,** through one shared dependency, except `GET /api/health`, `GET /api/auth/config` and, when the test sign-in is on, `POST /api/auth/test-sign-in`. Any other address under `/api`, or a method a route doesn't take, answers 404 "Not found" to a signed-in request, and 401 without a token, so nothing about the API shows before signing in. A missing, malformed, expired or wrongly signed token answers 401 with `{"errors": [{"field": null, "message": "Sign in to continue"}]}`.
 - **Checking a token:** the browser sends Supabase's access token as `Authorization: Bearer <token>`. The backend checks its signature against the project's public signing keys, fetched from Supabase (`SUPABASE_URL`) and kept in memory, with a fresh fetch when a token names a key it hasn't seen. It also checks the issuer, the audience (`authenticated`) and the expiry. The user is the token's `sub`, with the email and `user_metadata.display_name` from the token. It never calls Supabase's database or uses a secret key.
 - **The user's copy:** on each request the backend adds the user's row in `users`, or updates it when the name or email has changed.
 - **Who changed a record:** the services take the signed-in user from the route and set `created_by` and `updated_by`. Request bodies have no such fields.
@@ -61,7 +62,7 @@ Every record the API returns for an organization, contact, deal or activity incl
   - Radix UI primitives for dialogs, menus, popovers and tooltips
   - `@fontsource` for the fonts
   - date-fns for dates
-- Signing in goes through Supabase Auth from the browser, with the URL and publishable key from `GET /api/auth/config`, or through `POST /api/auth/test-sign-in` when the test sign-in is on. Every API request carries the access token. A 401 shows the sign-in screen, and signing out clears TanStack Query's cache.
+- Signing in goes through Supabase Auth from the browser (`@supabase/auth-js`), with the URL and publishable key from `GET /api/auth/config`, or through `POST /api/auth/test-sign-in` when the test sign-in is on. Every API request carries the access token. A 401 shows the sign-in screen, and signing out clears TanStack Query's cache. `frontend/src/auth/backends.ts` puts the two ways of signing in, Supabase and the test sign-in, behind one interface, so the rest of the app doesn't know which is in use.
 - The top bar, with search and the user menu, is part of the layout around every page.
 - In development, Vite sends `/api` requests on to the backend. In use, the backend serves the built frontend itself, from the same address.
 
@@ -75,7 +76,7 @@ Every record the API returns for an organization, contact, deal or activity incl
   - every dashboard figure, against known data
   - validation
   - checking tokens: a good one, and missing, malformed, expired, wrongly signed, wrong issuer and wrong audience ones, signed with a key the test makes
-  - every route except the two open ones refusing a request with no token
+  - every route except the open ones refusing a request with no token, with the list of routes taken from the app itself, so a new route can't be missed
   - who added and last changed each kind of record, through the API, including changes the app makes because of a user's save
   - the user's copy being added and updated
   - search: each kind, any case, names that start with the text first, at most 5 of each, `%` and `_` taken literally

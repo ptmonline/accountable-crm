@@ -1,0 +1,102 @@
+/* The sign-in screen: one panel centred on the page, following the theme. */
+.page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-3);
+}
+
+.card {
+  width: 400px;
+  max-width: 100%;
+  padding: var(--space-4);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--yellow-300);
+  color: var(--on-yellow);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+
+.word {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.tagline {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 17px;
+  color: var(--ink-muted);
+  padding-top: 6px;
+}
+
+.title {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  margin: var(--space-3) 0 var(--space-2);
+}
+
+.submit {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.message svg {
+  flex-shrink: 0;
+}
+
+.help {
+  margin-top: var(--space-3);
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.testUsers {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.testTitle {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.muted {
+  color: var(--ink-muted);
+}

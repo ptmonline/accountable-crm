@@ -25,19 +25,23 @@ test("dragging a card to another column changes its stage and probability, and t
   await expect(row).toContainText("25%");
 
   await page.goto("/pipeline");
-  expect((await cardNames(page, "Qualified"))[0]).toBe("Project costing tool");
+  await expect
+    .poll(async () => (await cardNames(page, "Qualified"))[0])
+    .toBe("Project costing tool");
 });
 
 test("a card dropped higher or lower in its own column stays there after a refresh", async ({
   page,
 }) => {
   await page.goto("/pipeline");
-  expect(await cardNames(page, "Proposal")).toEqual([
-    "Driver app",
-    "Client onboarding",
-    "Single sign-on rollout",
-    "Loyalty programme",
-  ]);
+  await expect
+    .poll(() => cardNames(page, "Proposal"))
+    .toEqual([
+      "Driver app",
+      "Client onboarding",
+      "Single sign-on rollout",
+      "Loyalty programme",
+    ]);
   await dragCard(
     page,
     card(page, "Loyalty programme"),

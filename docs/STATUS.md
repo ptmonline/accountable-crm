@@ -15,7 +15,38 @@
 - **CI** (1 December 2026, `harness` branch): `.github/workflows/ci.yml` runs one job, `check`, on every push to any branch. It installs gitleaks 8.30.1 (checksum verified) and scans the history and the files first, so a leaked secret fails the run straight away. Then it sets up Node from `.nvmrc` and the latest uv (`astral-sh/setup-uv@v10.4.0`), runs `npm ci` and `npm run check:quick`. Since 2 December 2026 (`subagents` branch) CI leaves out the end-to-end tests, which took most of each run's 15 minutes, and no longer uploads the Playwright report; they run only in `npm run check` on the developer's computer, so run it before each merge. It uses no secrets.
 - **Spec split by area** (2 December 2026, `multi-user` branch): `docs/spec.md` is now a short summary of the product (problem, product, scope) with an index of the area files and of the twelve decisions. The detail moved, unchanged, into `docs/specs/`: `records.md`, `organizations.md`, `contacts.md`, `deals.md`, `activities.md`, `pipeline.md`, `dashboard.md`, `theme.md`, `design.md`, `platform.md` and `architecture.md`. Each decision keeps its number and sits in the area it belongs to. `AGENTS.md` says to read `docs/spec.md` first, then only the area files the change touches, and to update the files a change affects in the same change. `docs/REVIEW.md`'s spec passes cover the area files, with a new pass for area files and indexes left out of date. The reviewer and ui-check subagents and `docs/TECH_STACK.md` point to the area files. No code changed.
 - **Spec for sign-in, search and a user menu** (2 December 2026, `multi-user` branch, Design): `docs/spec.md` and the area files describe the product as it will be once `docs/changes/multi-user/intent.md` is built. New area files `docs/specs/access.md` (sign-in, sessions, users, the user menu, who added and changed each record) and `docs/specs/search.md`. New decisions 13 to 16; decision 12 now starts on System, decision 9 is renamed "Bundled fonts", and decision 8 takes "today" from where the backend runs. Not built yet.
-- **Plan for sign-in, search and a user menu** (2 December 2026, `multi-user` branch, Plan): `docs/changes/multi-user/plan.md`, with the files in ten parts that share no file, three phases (sign-in and the database, search, the user menu), twelve risks and the tests that prove it. Not built yet.
+- **Plan for sign-in, search and a user menu** (2 December 2026, `multi-user` branch, Plan): `docs/changes/multi-user/plan.md`, with the files in ten parts that share no file, three phases (sign-in and the database, search, the user menu), twelve risks and the tests that prove it.
+
+## Sign-in, search and a user menu (2 December 2026, branch `multi-user`)
+
+Built to `docs/changes/multi-user/plan.md` by an agent team, one teammate per part, in three phases. The spec and area files describe the result.
+
+**Phase 1: sign-in and the shared database.**
+
+- **Settings and database:** `backend/config.py` reads `DATABASE_URL` (Supabase's `postgresql://` gets the psycopg driver), `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `ACCOUNTABLE_TEST_SIGN_IN`, and stops naming any missing setting. A `users` table, and `created_by` and `updated_by` on organizations, contacts, deals and activities. Alembic migrations (`backend/migrations/`, starting at `0001_initial.py`) applied in code by `backend/migrate.py` on start; the sample data loads only when the database had no tables. `npm run seed` names the host and asks for `yes` on Postgres, and moves the id sequences past the sample data's ids.
+- **Sign-in on the backend:** `backend/auth.py` checks the bearer token on every route except health, the auth config and the test sign-in, against Supabase's public keys (PyJWT), and keeps the app's copy of each user. `backend/test_sign_in.py` gives three made-up users and a signing key made in memory, and refuses to start with a database that isn't SQLite. `GET /api/auth/config` tells the sign-in screen which way to sign in. Any other `/api` address answers 404 only to a signed-in request.
+- **Who added it:** every service sets `created_by` and `updated_by` from the signed-in user, including the records a delete or a contact's move changes. Every record the API returns carries both as `{id, name}` or `null`.
+- **Sign-in on the frontend:** `@supabase/auth-js`, or the test sign-in, behind one interface (`frontend/src/auth/backends.ts`); the sign-in screen, the session, a 401 showing the sign-in screen with "Your session has ended. Sign in again.", and the token on every request. Record pages and the timeline show "Added by" and "Last changed by", or "Sample data".
+- **Serving and deploying:** the backend serves `frontend/dist` and sends `index.html` for the app's own addresses. New commands `npm run dev:test`, `npm run build` and `npm start`; `npm run dev`, `npm start` and `npm run seed` load `.env` with Node's `process.loadEnvFile`, and nothing else reads it. `render.yaml` (free plan, Frankfurt, `TZ` Europe/Madrid, the three settings entered in Render) and `.env.example`.
+- **Tests:** the backend tests run on SQLite copies of one migrated template, signed in through the test sign-in. The end-to-end tests sign in as the made-up users, on `data/test.db`, and never read `.env`. `e2e/dashboard.spec.ts` (its API call now sends a token) and `e2e/pipeline.spec.ts` (card names are now read with polling) changed too, though the plan expected them not to.
+
+**Phase 2: search.** `GET /api/search?q=` (`backend/services/search.py`) and the search box in a new top bar (`frontend/src/search/`, `TopBar`), with `e2e/search.spec.ts`.
+
+**Phase 3: the user menu.**
+
+- The initials (`frontend/src/lib/initials.ts`) and their menu (`frontend/src/components/UserMenu.tsx`, Radix's dropdown menu) on the right of the top bar: the name and email, Light, Dark and System as radio items, and "Sign out". Picking a theme closes the menu.
+- System is the new default: `lib/theme.ts`, `lib/useTheme.ts` and the inline script in `index.html` follow the device's `prefers-color-scheme`, and anything unknown in storage means System. `ThemeFollower` in `main.tsx` keeps the mode in step with the device on every screen, so with System chosen the sign-in screen follows the device too, checked by a new end-to-end test. The "Dark mode" switch left the sidebar and `ThemeSwitch` is deleted; `tokens.css` didn't change.
+- End to end: `theme.spec.ts` rewritten for the menu, sign-out tests in `sign-in.spec.ts`, and contrast checks of the sign-in screen, the search dropdown and the menu in both modes in `look.spec.ts`.
+- The `ui-check` subagent (`.claude/agents/ui-check.md`) now expects `npm run dev:test`, signs in as Test User with the password the sign-in screen shows, checks the sign-in screen, the top bar, search and the menu in each mode, and has two more Playwright tools, `browser_type` and `browser_emulate_media` (to try System with the device in dark).
+- README's new "Running Accountable" section, and `docs/TECH_STACK.md`, cover `.env`, adding a user and their display name in Supabase, and deploying to Render.
+
+**Tests at the end of the build:** 184 backend (pytest), 182 frontend (Vitest) and 85 end-to-end (Playwright, 15 specs), all passing in `npm run check` on 2 December 2026.
+
+**ui-check** (2 December 2026, against `npm run dev:test`, about 1185px wide): nothing broken. The sign-in screen, the top bar, the user menu, signing out, System following the device and dark mode all match the spec. Four smaller findings are left for a later change, by the user's choice (under "Next").
+
+**Supabase:** the app's first `npm start` against Supabase made the database: migration 0001, the sample data, and the id sequences moved past the sample data's ids, checked read-only.
+
+**Still to do by hand:** signing in as the real user with a display name, the rest of the checks against Supabase in the plan's Proof (a record added straight after a seed), and the first deploy to Render, including whether Render offers Python 3.12.16.
 
 ## How to run it
 
@@ -24,9 +55,11 @@ Needs Node 24 or later (`.nvmrc` says 26) and [uv](https://docs.astral.sh/uv/). 
 | Command | Does |
 |---|---|
 | `npm install` | Installs the frontend and test tools. `uv` installs the Python side by itself on first use. |
-| `npm run dev` | Starts the backend on port 8000 and the frontend on port 5173. Open http://localhost:5173. The first start creates `data/accountable.db` with the sample data. |
-| `npm run seed` | Resets `data/accountable.db` to the sample data. Works while the app is running; refresh the page afterwards. |
-| `npm test` | Runs the Vitest, pytest and Playwright tests in turn (`scripts/run-tests.mjs`). It runs every set even when an earlier one fails, prints a pass or fail summary, and exits with an error if any set failed. The end-to-end tests start their own servers (ports 8001 and 5174) on `data/test.db`, with today fixed at 27 November 2026, so they never touch your data and can run while `npm run dev` is running. |
+| `npm run dev` | Starts the backend on port 8000 and the frontend on port 5173, against Supabase, with the settings in `.env` (see `.env.example` and the README's "Running Accountable"). Open http://localhost:5173 and sign in. The first start on an empty database makes the tables and the sample data. |
+| `npm run dev:test` | The same ports, with no Supabase and no `.env`: `data/dev-test.db` with the sample data, and the test sign-in, whose users and password show on the sign-in screen. |
+| `npm run seed` | Resets the database to the sample data, with `.env` loaded. On Postgres it names the host and asks for `yes`. Works while the app is running; refresh the page afterwards. |
+| `npm run build`, `npm start` | Builds the frontend into `frontend/dist`, then runs the backend alone on port 8000 serving it, with `.env` loaded, the way Render does. |
+| `npm test` | Runs the Vitest, pytest and Playwright tests in turn (`scripts/run-tests.mjs`). It runs every set even when an earlier one fails, prints a pass or fail summary, and exits with an error if any set failed. The end-to-end tests start their own servers (ports 8001 and 5174) on `data/test.db`, with the test sign-in and today fixed at 27 November 2026, so they never touch your data or Supabase and can run while `npm run dev` is running. |
 
 | `npm run check` | Runs every quality check, then `npm test`, and prints a pass or fail summary (`scripts/run-checks.mjs`). Needs [gitleaks](https://github.com/gitleaks/gitleaks) (`brew install gitleaks`). |
 | `npm run check:quick` | The same checks without the end-to-end tests. |
@@ -35,6 +68,8 @@ Needs Node 24 or later (`.nvmrc` says 26) and [uv](https://docs.astral.sh/uv/). 
 `npm run test:frontend`, `npm run test:backend` and `npm run test:e2e` run one set at a time.
 
 ## Tests
+
+The counts below are from the MVP. After the `multi-user` branch there are 184 backend, 182 frontend and 85 end-to-end tests (see that section above).
 
 - **Backend (pytest, `backend/tests/`):** 82 tests (98% coverage) for the stage rules, positions (including 60 drops into one gap), every delete rule, timelines, every endpoint's success and error cases, every dashboard figure against known data, the sample data and persistence.
 - **Frontend (Vitest, beside the code):** 101 tests (93% line coverage) for formatting, stages, the greeting, the table, the deal, contact and activity forms, the delete dialog, the board's moves and totals, follow-ups, the timeline and the dashboard pieces.
@@ -96,11 +131,19 @@ The `dark-mode` branch was reviewed against `main` with `docs/REVIEW.md` (style 
 - pytest shows one deprecation warning from Starlette about `httpx`. It's harmless; the plan names `httpx`, so it's kept.
 
 - In dark mode a few fills only just stand apart from what's around them: black panels on the dark grey page (about 1.4:1), the Lost column header, Cancel buttons, and the actions menu, which is the same black as the table under it. Words and icons carry the meaning, as decision 2 asks, but they're worth a look.
+- There's no `script.py.mako` in `backend/migrations/`, so `alembic revision` can't make the next migration file; write it by hand from `0001_initial.py`.
+- The frontend's dashboard type doesn't declare the `created_by` and `updated_by` the dashboard's activity items now carry. Nothing shows them yet.
+- An old `data/accountable.db` or `data/test.db`, made before the migrations, stops the app with a message saying to delete it.
 - The dark mode switch's screen reader announcement was checked through its role and state in the tests, not with VoiceOver by hand.
 
 ## Next
 
-- Sign-in, several users and Supabase, then deploying to Render, as `docs/TECH_STACK.md` describes for later.
+- Sign in against Supabase as the real user with a display name, finish the checks by hand, then merge `multi-user` and deploy to Render.
+- ui-check's findings from the `multi-user` branch, for a later change:
+  1. Dashboard, "Deals won by month": the month labels run together at narrow widths.
+  2. Contacts and Deals lists: below 1280px the table runs past its panel instead of the panel scrolling with it.
+  3. Record pages: a long email breaks mid-word, and "US$ 110,000" wraps in the details panel.
+  4. Search in dark mode: the highlighted result's `yellow-50` (dark value `#2E2708`) is hard to see on black. It needs a lighter token, in the spec (`design.md`) and in `SearchBox.module.css`.
 
 ## Ideas for later
 

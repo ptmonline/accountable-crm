@@ -72,10 +72,6 @@
   color: var(--yellow-300);
 }
 
-.foot {
-  margin-top: auto;
-}
-
 .sidebar :focus-visible {
   outline: 2px solid var(--yellow-300);
   outline-offset: 2px;

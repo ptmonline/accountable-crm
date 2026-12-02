@@ -2,11 +2,13 @@
 
 Nothing cascades in SQL, because an activity linked to both a contact and a deal must
 survive when only one of them is deleted. Each delete runs inside the caller's transaction.
+A record that a delete changes (a link cleared) is last changed by the user who deleted.
 """
 
 from sqlalchemy import Connection, and_, delete, func, select, update
 
 from backend.db import activities, contacts, deals, organizations, stage_changes
+from backend.services.users import change_stamps
 
 
 def _count(conn: Connection, table, *conditions) -> int:
@@ -43,14 +45,14 @@ def organization_impact(conn: Connection, organization_id: int) -> dict[str, int
     }
 
 
-def delete_organization(conn: Connection, organization_id: int) -> None:
+def delete_organization(conn: Connection, organization_id: int, user_id: str) -> None:
     """Contacts stay with no organization. Deals go, with their deal-only activities and stage changes."""
     deal_ids = _deal_ids_of_organization(conn, organization_id)
-    _delete_deals(conn, deal_ids)
+    _delete_deals(conn, deal_ids, user_id)
     conn.execute(
         update(contacts)
         .where(contacts.c.organization_id == organization_id)
-        .values(organization_id=None)
+        .values(organization_id=None, **change_stamps(user_id))
     )
     conn.execute(delete(organizations).where(organizations.c.id == organization_id))
 
@@ -71,12 +73,12 @@ def contact_impact(conn: Connection, contact_id: int) -> dict[str, int]:
     }
 
 
-def delete_contact(conn: Connection, contact_id: int) -> None:
+def delete_contact(conn: Connection, contact_id: int, user_id: str) -> None:
     """Deals stay with no main contact. Contact-only activities go; shared ones stay on the deal."""
     conn.execute(
         update(deals)
         .where(deals.c.main_contact_id == contact_id)
-        .values(main_contact_id=None)
+        .values(main_contact_id=None, **change_stamps(user_id))
     )
     conn.execute(
         delete(activities).where(
@@ -86,7 +88,7 @@ def delete_contact(conn: Connection, contact_id: int) -> None:
     conn.execute(
         update(activities)
         .where(activities.c.contact_id == contact_id)
-        .values(contact_id=None)
+        .values(contact_id=None, **change_stamps(user_id))
     )
     conn.execute(delete(contacts).where(contacts.c.id == contact_id))
 
@@ -109,17 +111,21 @@ def deal_impact(conn: Connection, deal_id: int) -> dict[str, int]:
     }
 
 
-def delete_deal(conn: Connection, deal_id: int) -> None:
+def delete_deal(conn: Connection, deal_id: int, user_id: str) -> None:
     """Deal-only activities and the stage changes go. Shared activities stay on the contact."""
-    _delete_deals(conn, [deal_id])
+    _delete_deals(conn, [deal_id], user_id)
 
 
-def _delete_deals(conn: Connection, deal_ids: list[int]) -> None:
+def _delete_deals(conn: Connection, deal_ids: list[int], user_id: str) -> None:
     if not deal_ids:
         return
     on_deals = activities.c.deal_id.in_(deal_ids)
     conn.execute(delete(activities).where(on_deals, activities.c.contact_id.is_(None)))
-    conn.execute(update(activities).where(on_deals).values(deal_id=None))
+    conn.execute(
+        update(activities)
+        .where(on_deals)
+        .values(deal_id=None, **change_stamps(user_id))
+    )
     conn.execute(delete(stage_changes).where(stage_changes.c.deal_id.in_(deal_ids)))
     conn.execute(delete(deals).where(deals.c.id.in_(deal_ids)))
 

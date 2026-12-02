@@ -10,6 +10,7 @@ import type {
   Organization,
   StageChange,
 } from "../api/types";
+import { FakeSessionProvider } from "../auth/testing";
 import { ToastProvider } from "../components/Toast";
 
 export interface ApiCall {
@@ -97,20 +98,22 @@ function WhereAmI() {
   );
 }
 
-/** Renders the whole app, routes and all, at a path. */
+/** Renders the whole app, routes and all, at a path, signed in as the test user. */
 export function renderApp(path: string) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
   return render(
-    <QueryClientProvider client={client}>
-      <ToastProvider>
-        <MemoryRouter initialEntries={[path]}>
-          <AppRoutes />
-          <WhereAmI />
-        </MemoryRouter>
-      </ToastProvider>
-    </QueryClientProvider>,
+    <FakeSessionProvider>
+      <QueryClientProvider client={client}>
+        <ToastProvider>
+          <MemoryRouter initialEntries={[path]}>
+            <AppRoutes />
+            <WhereAmI />
+          </MemoryRouter>
+        </ToastProvider>
+      </QueryClientProvider>
+    </FakeSessionProvider>,
   );
 }
 
@@ -126,6 +129,8 @@ export const anOrganization = (
   notes: "Buys every spring.",
   created_at: "2026-01-01T09:00:00",
   updated_at: "2026-01-01T09:00:00",
+  created_by: null,
+  updated_by: null,
   contact_count: 1,
   open_deal_count: 1,
   open_pipeline_value: 48500,
@@ -143,6 +148,8 @@ export const aContact = (extra: Partial<Contact> = {}): Contact => ({
   status: "lead",
   created_at: "2026-01-01T09:00:00",
   updated_at: "2026-01-01T09:00:00",
+  created_by: null,
+  updated_by: null,
   ...extra,
 });
 
@@ -162,6 +169,8 @@ export const aDeal = (extra: Partial<Deal> = {}): Deal => ({
   position: 1024,
   created_at: "2026-01-01T09:00:00",
   updated_at: "2026-01-01T09:00:00",
+  created_by: null,
+  updated_by: null,
   ...extra,
 });
 
@@ -179,6 +188,8 @@ export const anActivity = (extra: Partial<Activity> = {}): Activity => ({
   contact_name: "Ada Lovelace",
   deal_id: 5,
   deal_name: "Renewal",
+  created_by: null,
+  updated_by: null,
   ...extra,
 });
 

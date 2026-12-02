@@ -257,6 +257,13 @@ class ActivityCreate(_ActivityFields):
 # --- Responses -------------------------------------------------------------------------------
 
 
+class UserRef(BaseModel):
+    """Who added or last changed a record: the display name, or the email without one."""
+
+    id: str
+    name: str
+
+
 class Organization(BaseModel):
     id: int
     name: str
@@ -265,6 +272,8 @@ class Organization(BaseModel):
     notes: str | None
     created_at: datetime
     updated_at: datetime
+    created_by: UserRef | None
+    updated_by: UserRef | None
     contact_count: int = 0
     open_deal_count: int = 0
     open_pipeline_value: int = 0
@@ -281,6 +290,8 @@ class Contact(BaseModel):
     status: Status
     created_at: datetime
     updated_at: datetime
+    created_by: UserRef | None
+    updated_by: UserRef | None
 
 
 class Deal(BaseModel):
@@ -299,6 +310,8 @@ class Deal(BaseModel):
     position: float
     created_at: datetime
     updated_at: datetime
+    created_by: UserRef | None
+    updated_by: UserRef | None
 
 
 class OrganizationDetail(Organization):
@@ -324,6 +337,8 @@ class Activity(BaseModel):
     contact_name: str | None
     deal_id: int | None
     deal_name: str | None
+    created_by: UserRef | None
+    updated_by: UserRef | None
 
 
 class StageChange(BaseModel):

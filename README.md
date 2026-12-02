@@ -74,6 +74,64 @@ git checkout --no-track -B main origin/week1day2-end
 
 Each day's instructions give these commands with a branch name for that day.
 
+## Running Accountable
+
+From Week 1 Day 5 on, Accountable keeps its data in Postgres on Supabase and signs people in with Supabase Auth. It needs Node 24 or later, [uv](https://docs.astral.sh/uv/), and Google Chrome for the end-to-end tests. Run `npm install` once.
+
+| Command | Does |
+|---|---|
+| `npm run dev` | Starts the app against your Supabase project, with the settings in `.env`. Open http://localhost:5173 and sign in. |
+| `npm run dev:test` | Starts the app with no Supabase and no internet: its own SQLite database (`data/dev-test.db`) with the sample data, and made-up users. The sign-in screen shows their emails and password. Good for trying things out, and what ui-check uses. |
+| `npm run seed` | Resets the database to the sample data. On Supabase that's everyone's data, so it names the database and asks you to type `yes` first. |
+| `npm run build`, then `npm start` | Builds the frontend, then runs the app the way Render does, at http://localhost:8000. |
+| `npm test`, `npm run check` | The tests and every check. They use SQLite databases of their own and never read `.env` or reach Supabase. |
+
+**An older local database:** if you ran Accountable before Week 1 Day 5, delete `data/accountable.db` and `data/test.db`. The app no longer uses them, and one made before the migrations stops the app with "The database at ... was made before the migrations and can't be upgraded."
+
+### Your `.env`
+
+Copy `.env.example` to `.env` (git ignores it) and fill in the three settings from your Supabase project:
+
+| Setting | Where to find it |
+|---|---|
+| `DATABASE_URL` | **Connect**, at the top of the project, then **Session pooler**. Put your database password in place of `[YOUR-PASSWORD]`. |
+| `SUPABASE_URL` | The **Project URL**, such as `https://abcdefghijklmnopqrst.supabase.co` |
+| `SUPABASE_PUBLISHABLE_KEY` | **Settings**, **API Keys**: the publishable key, starting `sb_publishable_` |
+
+Nothing else from Supabase is needed: no secret or service-role key. The first `npm run dev` or `npm start` makes the tables and fills them with the sample data. The Day 5 instructions ([course/instructions/week1day5.md](course/instructions/week1day5.md)) have the steps for a new project, and `uv run course/check_supabase.py` checks your `.env`.
+
+In Supabase, also check two settings once:
+
+- **Sign-ups off:** **Authentication**, **Sign In / Providers**, turn off **Allow new users to sign up**. People are added only by you.
+- **Signing keys:** **Settings**, **JWT Keys**. The app checks sign-ins against the project's public keys, so a project still on the legacy shared secret refuses every sign-in. Move it to the new asymmetric keys there.
+
+### Adding a user and their name
+
+1. In **Authentication**, open **Users**, click **Add user**, then **Create new user**. Enter their email and a password, leave **Auto confirm user?** ticked, and click **Create user**.
+2. The form has no field for a name, so set the display name in the **SQL Editor**, with their email and name:
+
+```sql
+update auth.users
+set raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb)
+  || jsonb_build_object('display_name', 'Maria Lopez')
+where email = 'maria@example.com';
+```
+
+Without a display name, the app shows their email. A new or changed name shows after that person's next sign-in.
+
+### Deploying to Render
+
+`render.yaml` describes the service: one web service on the free plan, in the Frankfurt region, with `TZ` set to `Europe/Madrid` so "today" is the team's date. Its build runs `uv sync --frozen --no-dev`, `npm ci --ignore-scripts` (which leaves out the git hooks) and `npm run build`, and Render checks `/api/health`.
+
+1. Check `region` in `render.yaml` first: it should be the Render region nearest your Supabase project, and Render can't change it later. Change `TZ` too if your team is elsewhere.
+2. On https://render.com, click **New**, then **Blueprint**, connect GitHub and choose your fork and its `main` branch.
+3. Render asks for `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`: paste the same values as in your `.env`.
+4. Click **Deploy Blueprint**. From then on, each push to `main` deploys once CI passes.
+
+On the first deploy, check the build log for the Python version: `render.yaml` sets `PYTHON_VERSION` to `3.12.16`, and Render needs a full version it offers. If it doesn't have that one, use the newest 3.12 it lists.
+
+**Free plans sleep.** Render's free service sleeps after about 15 minutes without visits, and the next visit takes up to a minute to wake it. Supabase pauses a free project after a week unused; restore it from Supabase's dashboard.
+
 ## Share your work
 
 I'd love to see what you build! Please share it with a pull request to `community_contributions`. A pull request needs your own fork of the repo. We make one at the start of Week 1 Day 3, and at the end of that day you share the documents you wrote. The steps, and how to pull my latest changes, are in [course/for_agents/AGENT_GIT_GUIDE.md](course/for_agents/AGENT_GIT_GUIDE.md), and your coding agent can take you through them.
@@ -90,7 +148,7 @@ I'd love to see what you build! Please share it with a pull request to `communit
 
 **Day 4: Harness engineering.** Add a harness to Accountable: your coding standards, `npm run check`, hooks for git and your coding agent, and CI on GitHub. Then add dark mode through the six stages, with the harness in place. Every prompt is in [course/instructions/week1day4.md](course/instructions/week1day4.md). My build: install gitleaks as the instructions show, then `git checkout week1day4-end` and `npm run dev`.
 
-**Day 5: Subagents and Agent Teams.** Add two subagents, a code reviewer and a UI checker. Then take one change through the six stages: sign-in and a shared database on Supabase, search, and a user menu, ending with the app live on Render. I build it with an agent team on camera, as a demo. Every prompt is in [course/instructions/week1day5.md](course/instructions/week1day5.md). My build: `git checkout week1day5-end` and `npm run dev`, which runs it on your computer with sample data and no Supabase. To run it against Supabase or deploy it, first set up your own Supabase project and write your `.env`, as the Day 5 instructions show.
+**Day 5: Subagents and Agent Teams.** Add two subagents, a code reviewer and a UI checker. Then take one change through the six stages: sign-in and a shared database on Supabase, search, and a user menu, ending with the app live on Render. I build it with an agent team on camera, as a demo. Every prompt is in [course/instructions/week1day5.md](course/instructions/week1day5.md). My build: `git checkout week1day5-end` and `npm run dev:test`, which runs it on your computer with sample data and no Supabase. To run it against Supabase with `npm run dev`, or deploy it, first set up your own Supabase project and write your `.env`, as the Day 5 instructions show and "Running Accountable" above sums up.
 
 ### Week 2: Positioned for the industry of the future
 

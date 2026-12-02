@@ -2,7 +2,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { copyFileSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { test, expect } from "./fixtures";
-import { ROOT, TEST_DB, TODAY, reseed } from "./helpers";
+import { ROOT, TEST_DB, apiToken, reseed, testEnv } from "./helpers";
 
 const RESTART_DB = "data/test-restart.db";
 const RESTART_URL = "http://127.0.0.1:8002";
@@ -19,9 +19,8 @@ async function startBackend(): Promise<ChildProcess> {
     cwd: ROOT,
     env: {
       ...process.env,
+      ...testEnv(RESTART_DB),
       ACCOUNTABLE_PORT: "8002",
-      ACCOUNTABLE_DB: RESTART_DB,
-      ACCOUNTABLE_TODAY: TODAY,
     },
     stdio: "ignore",
   });
@@ -55,22 +54,30 @@ async function stopBackend(child: ChildProcess): Promise<void> {
 test("a change survives a restart of the backend", async () => {
   copyFileSync(resolve(ROOT, TEST_DB), resolve(ROOT, RESTART_DB));
   let backend = await startBackend();
+  // The test sign-in makes a new key on each start, so each backend gets its own token.
+  let auth = {
+    Authorization: `Bearer ${await apiToken(undefined, RESTART_URL)}`,
+  };
   const created = await fetch(`${RESTART_URL}/api/organizations`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...auth },
     body: JSON.stringify({ name: "Still Here Ltd", industry: "Retail" }),
   }).then((r) => r.json());
   await stopBackend(backend);
 
   backend = await startBackend();
   try {
+    auth = {
+      Authorization: `Bearer ${await apiToken(undefined, RESTART_URL)}`,
+    };
     const organization = await fetch(
       `${RESTART_URL}/api/organizations/${created.id}`,
+      { headers: auth },
     ).then((r) => r.json());
     expect(organization.name).toBe("Still Here Ltd");
-    const all = await fetch(`${RESTART_URL}/api/organizations`).then((r) =>
-      r.json(),
-    );
+    const all = await fetch(`${RESTART_URL}/api/organizations`, {
+      headers: auth,
+    }).then((r) => r.json());
     expect(all).toHaveLength(13); // not reseeded on restart
   } finally {
     await stopBackend(backend);

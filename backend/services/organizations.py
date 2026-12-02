@@ -10,6 +10,7 @@ from backend.errors import NotFound
 from backend.rules import OPEN_STAGES
 from backend.services.contacts import contact_dict, contact_query
 from backend.services.deals import deal_dict, deal_query
+from backend.services.users import change_stamps, new_stamps, record_dict, with_users
 
 
 def _list_query():
@@ -27,19 +28,20 @@ def _list_query():
         .where(is_open_deal)
         .scalar_subquery()
     )
-    return select(
+    query = select(
         organizations,
         contact_count.label("contact_count"),
         open_deal_count.label("open_deal_count"),
         open_value.label("open_pipeline_value"),
     )
+    return with_users(query, organizations)
 
 
 def list_organizations(conn: Connection) -> list[dict[str, Any]]:
     rows = conn.execute(
         _list_query().order_by(func.lower(organizations.c.name), organizations.c.id)
     )
-    return [dict(row._mapping) for row in rows]
+    return [record_dict(row) for row in rows]
 
 
 def exists(conn: Connection, organization_id: int) -> bool:
@@ -59,7 +61,7 @@ def get_organization(
     ).first()
     if row is None:
         raise NotFound("Organization not found")
-    result = dict(row._mapping)
+    result = record_dict(row)
     if with_links:
         today = clock.today()
         contact_rows = conn.execute(
@@ -77,16 +79,15 @@ def get_organization(
     return result
 
 
-def create_organization(conn: Connection, data: dict[str, Any]) -> dict[str, Any]:
-    stamp = clock.now()
-    new_id = insert_row(
-        conn, organizations, {**data, "created_at": stamp, "updated_at": stamp}
-    )
+def create_organization(
+    conn: Connection, data: dict[str, Any], user_id: str
+) -> dict[str, Any]:
+    new_id = insert_row(conn, organizations, {**data, **new_stamps(user_id)})
     return get_organization(conn, new_id, with_links=False)
 
 
 def update_organization(
-    conn: Connection, organization_id: int, changes: dict[str, Any]
+    conn: Connection, organization_id: int, changes: dict[str, Any], user_id: str
 ) -> dict[str, Any]:
     if not exists(conn, organization_id):
         raise NotFound("Organization not found")
@@ -94,6 +95,6 @@ def update_organization(
         conn.execute(
             update(organizations)
             .where(organizations.c.id == organization_id)
-            .values(**changes, updated_at=clock.now())
+            .values(**changes, **change_stamps(user_id))
         )
     return get_organization(conn, organization_id, with_links=False)
