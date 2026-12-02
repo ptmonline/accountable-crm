@@ -7,7 +7,7 @@ The frontend gets its data from the backend's JSON API. The backend keeps the da
 
 Prefer popular, well-supported libraries to custom code, such as for the data tables, the charts and the drag-and-drop pipeline. Don't hand-roll what a mature library does well.
 
-The libraries chosen in `docs/spec.md`:
+The libraries chosen in the spec (`docs/specs/architecture.md`):
 
 - **Frontend:**
   - React Router for the pages

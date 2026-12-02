@@ -4,16 +4,17 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-- `docs/spec.md`: the whole product as it stands today. Read this first.
+- `docs/spec.md`: a short summary of the whole product as it stands today, with an index of the area files and of the numbered decisions. Read this first.
+- `docs/specs/<area>.md`: the detail of the product, one file per area, such as `docs/specs/deals.md`. After `docs/spec.md`, read only the area files the current change touches.
 - `docs/TECH_STACK.md`: the stack
 - `docs/STANDARDS.md`: the coding standards. Follow them in every change.
 - `docs/STATUS.md`: what's done so far
 - `docs/IMPROVE.md`: how to improve the harness. Follow it at Deploy, after the review fixes and before the merge.
-- `docs/changes/<branch name>/`: one folder per change, named after its branch, holding that change's `intent.md` (why and what) and `plan.md` (how it's built). Read only the current change's folder, the one named after the current branch. Don't read other change folders: they're history, and `docs/spec.md` already describes what they built.
+- `docs/changes/<branch name>/`: one folder per change, named after its branch, holding that change's `intent.md` (why and what) and `plan.md` (how it's built). Read only the current change's folder, the one named after the current branch. Don't read other change folders: they're history, and `docs/spec.md` and the area files already describe what they built.
 
-Before `docs/spec.md` or a `plan.md` says how existing code looks, what a file holds or what needs to change in it, read that code. On the dark-mode change the spec and plan got existing code wrong three times (the tooltips' colors, a component that needed no change, a token nothing needed).
+Before `docs/spec.md`, an area file or a `plan.md` says how existing code looks, what a file holds or what needs to change in it, read that code. On the dark-mode change the spec and plan got existing code wrong three times (the tooltips' colors, a component that needed no change, a token nothing needed).
 
-Update `docs/STATUS.md` when you finish a piece of work. When a change alters the product, update `docs/spec.md` in the same change so it keeps describing the product as it stands.
+Update `docs/STATUS.md` when you finish a piece of work. When a change alters the product, update every file it affects in the same change, so the spec keeps describing the product as it stands: the area files in `docs/specs/` whose behavior, look or code the change alters, and `docs/spec.md` when the summary, the scope, the index of areas or the index of decisions changes. A new area gets its own file and a row in the index. A decision keeps its number wherever it lives.
 
 ## Checks
 

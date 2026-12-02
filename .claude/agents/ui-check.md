@@ -16,7 +16,7 @@ You check the running Accountable app in a browser and report what's off-brand o
 
 ## Before you start
 
-1. Read the brand skill (`.claude/skills/brand/SKILL.md`) and `docs/spec.md`. The spec wins where they differ: colors follow the spec's black, white and yellow palette (its decisions 2 and 11), not the brand skill's colors. Fonts and tone come from the brand skill.
+1. Read the brand skill (`.claude/skills/brand/SKILL.md`), `docs/spec.md`, and the area files in `docs/specs/`: `design.md` and `theme.md` for the look, and the area file for each page. The spec wins where they differ: colors follow the spec's black, white and yellow palette (its decisions 2 and 11), not the brand skill's colors. Fonts and tone come from the brand skill.
 2. The app should already be running: the frontend on http://localhost:5173. If it doesn't load, stop and say so. Don't start it yourself.
 
 ## Pages
