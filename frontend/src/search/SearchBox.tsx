@@ -96,6 +96,26 @@ function countText(count: number): string {
   return count === 1 ? "1 result" : `${count} results`;
 }
 
+/** What the dropdown holds for the text in the box and the settled text it searched for. */
+function useResults(text: string, settled: string) {
+  const search = useSearch(settled);
+  const searching = text.trim() !== "" && settled.trim() !== "";
+  // The results on screen, which may still be the previous search's while the next one loads.
+  const found = searching ? search.data : undefined;
+  const groups = useMemo(() => (found ? toGroups(found.results) : []), [found]);
+  const shown = groups.flatMap((g) => g.options);
+  // Only results that answer the settled text can be highlighted and opened.
+  const current = found?.query === settled.trim();
+  return {
+    found,
+    groups,
+    shown,
+    current,
+    options: current ? shown : [],
+    failed: searching && search.isError,
+  };
+}
+
 /** The search box in the top bar: finds any organization, contact or deal by name. */
 export function SearchBox() {
   const navigate = useNavigate();
@@ -105,18 +125,12 @@ export function SearchBox() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const settled = useDebouncedValue(text, SEARCH_DELAY_MS);
-  const search = useSearch(settled);
-
-  const blank = text.trim() === "";
-  const groups = useMemo(
-    () => (search.data && !blank ? toGroups(search.data) : []),
-    [search.data, blank],
+  const { found, groups, shown, current, options, failed } = useResults(
+    text,
+    settled,
   );
-  const options = groups.flatMap((g) => g.options);
-  const failed = search.isError;
-  const showing =
-    open && !blank && settled.trim() !== "" && (failed || !!search.data);
-  const hasList = showing && !failed && options.length > 0;
+  const showing = open && (failed || !!found);
+  const hasList = showing && !failed && shown.length > 0;
 
   function choose(option: Option) {
     setText("");
@@ -186,17 +200,17 @@ export function SearchBox() {
         onKeyDown={onKeyDown}
       />
       <div className="visually-hidden" role="status" aria-live="polite">
-        {showing && !failed ? countText(options.length) : ""}
+        {showing && !failed && current ? countText(shown.length) : ""}
       </div>
       {showing && (
         <Dropdown
           id={id}
           listId={listId}
           groups={groups}
-          options={options}
-          active={active}
+          options={shown}
+          active={current ? active : -1}
           failed={failed}
-          query={settled}
+          query={found?.query ?? settled}
           onChoose={choose}
         />
       )}
@@ -292,6 +306,8 @@ function Result({
       // Keep focus in the box, so the click lands before the blur closes the list.
       onMouseDown={(e) => e.preventDefault()}
       onClick={() => onChoose(option)}
+      // Focus never reaches an option, so the box's own handler opens it with Enter; this is
+      // here for the accessibility rule that a clickable element answers the keyboard too.
       onKeyDown={(e) => {
         if (e.key === "Enter") onChoose(option);
       }}

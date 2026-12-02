@@ -7,11 +7,12 @@ The token is Supabase's access token, checked against the project's public signi
 from dataclasses import dataclass
 from functools import cache
 from typing import Annotated, Any
+from weakref import WeakKeyDictionary
 
 import jwt
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy import Connection
+from sqlalchemy import Connection, Engine
 from sqlalchemy.dialects import postgresql, sqlite
 
 from backend import clock, config, db, test_sign_in
@@ -88,18 +89,20 @@ def _user_from(claims: dict[str, Any]) -> User:
     return User(id=str(claims["sub"]), name=name, email=str(claims.get("email") or ""))
 
 
-# The copy of each user last written, per database, so a request writes only on a change.
-_stored: dict[tuple[str, str], User] = {}
+# The copy of each user last written, per engine, so a request writes only on a change.
+# Keyed by the engine rather than the URL: once db.dispose_engines() drops an engine, the
+# next one starts with no copies, so a database replaced at the same URL gets its rows again.
+_stored: WeakKeyDictionary[Engine, dict[str, User]] = WeakKeyDictionary()
 
 
 def remember(user: User) -> None:
     """Adds or updates the user's row when their id, name or email differs from the copy."""
-    key = (config.database_url(), user.id)
-    if _stored.get(key) == user:
+    stored = _stored.setdefault(db.get_engine(), {})
+    if stored.get(user.id) == user:
         return
     with db.transaction() as conn:
         _upsert(conn, user)
-    _stored[key] = user
+    stored[user.id] = user
 
 
 def _upsert(conn: Connection, user: User) -> None:

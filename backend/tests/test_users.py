@@ -1,5 +1,7 @@
 """The app's own copy of each user: added on their first request, updated when it changes."""
 
+import shutil
+
 from sqlalchemy import select
 
 from backend import db
@@ -60,3 +62,15 @@ def test_a_refused_request_stores_no_one(anon_client):
     anon_client.get("/api/organizations")
     anon_client.get("/api/organizations", headers=bearer("not-a-token"))
     assert stored_users() == {}
+
+
+def test_a_database_replaced_at_the_same_address_gets_the_row_again(
+    client, fresh_database, migrated_template
+):
+    client.get("/api/organizations")
+    assert sign_in.TEST_USER.id in stored_users()
+    db.dispose_engines()
+    shutil.copyfile(migrated_template, fresh_database)  # a new, empty database file
+    created = client.post("/api/organizations", json={"name": "After the swap"})
+    assert created.status_code == 201
+    assert sign_in.TEST_USER.id in stored_users()

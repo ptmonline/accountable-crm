@@ -46,6 +46,8 @@ Built to `docs/changes/multi-user/plan.md` by an agent team, one teammate per pa
 
 **Supabase:** the app's first `npm start` against Supabase made the database: migration 0001, the sample data, and the id sequences moved past the sample data's ids, checked read-only.
 
+**Independent review** (`docs/INDEPENDENT_REVIEW.md`, 2 December 2026): a read of the branch for code quality and readability. One bug: the search dropdown can show the previous query's rows while the box already holds the next query, because `keepPreviousData` is treated as the results for the settled text. The session updater and the search box's derived flags are the two places that are hardest to read. Five smaller notes (the theme rule written twice, the user-row memo, and three small ones). Fixed from it: each search answer now carries the text it answers, so the keyboard opens only results for the text in the box (with a test); the user-row memo is kept per engine, so a database replaced at the same address gets its rows again (with a test); and the search box's derived values have a name (`useResults`). The options' Enter handler stays, with a comment: the accessibility lint rule asks for it. Left as they are: the theme rule in `index.html` (it has to run before React), the double clear of the sign-in error (the first hides the old message while the request runs), the session updater's shape, and the prefix sort.
+
 **Still to do by hand:** signing in as the real user with a display name, the rest of the checks against Supabase in the plan's Proof (a record added straight after a seed), and the first deploy to Render, including whether Render offers Python 3.12.16.
 
 ## How to run it

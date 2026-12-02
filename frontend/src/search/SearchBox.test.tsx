@@ -199,6 +199,34 @@ describe("SearchBox", () => {
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   });
 
+  it("keeps the previous results on screen while the next search loads, but won't open them", async () => {
+    let answer: (results: SearchResults) => void = () => {};
+    const { box, calls } = setup({
+      "/search?q=north": RESULTS,
+      "/search?q=northw": () =>
+        new Promise<SearchResults>((resolve) => (answer = resolve)),
+    });
+    await userEvent.type(box, "north");
+    await screen.findByRole("listbox");
+    await userEvent.type(box, "w");
+    await waitFor(() => expect(searches(calls)).toHaveLength(2));
+
+    // Still the results for "north", bolded for "north", but none can be highlighted or opened.
+    expect(screen.getAllByRole("option")).toHaveLength(4);
+    const nora = screen.getByRole("option", { name: /Nora North/ });
+    expect(
+      within(nora).getByText("North", { selector: "strong" }),
+    ).toBeVisible();
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    expect(box).not.toHaveAttribute("aria-activedescendant");
+    expect(screen.getByTestId("where")).toHaveTextContent(/^\/$/);
+
+    await act(async () => answer({ ...EMPTY, deals: RESULTS.deals }));
+    await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(1));
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    expect(screen.getByTestId("where")).toHaveTextContent("/deals/5");
+  });
+
   it("Enter with nothing highlighted does nothing", async () => {
     const { box } = setup({ "/search?q=north": RESULTS });
     await userEvent.type(box, "north");

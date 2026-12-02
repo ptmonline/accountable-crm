@@ -16,13 +16,26 @@ export function useDebouncedValue<T>(value: T, delay: number): T {
   return settled;
 }
 
-/** Searches every organization, contact and deal by name. Sends nothing for blank text. */
+/** One search's results, with the trimmed text they answer. */
+export interface Found {
+  query: string;
+  results: SearchResults;
+}
+
+/**
+ * Searches every organization, contact and deal by name. Sends nothing for blank text.
+ * While the next search loads, `data` is still the previous one, so each answer carries its own text.
+ */
 export function useSearch(text: string) {
   const query = text.trim();
   return useQuery({
     queryKey: ["search", query],
-    queryFn: () =>
-      api.get<SearchResults>(`/search?q=${encodeURIComponent(query)}`),
+    queryFn: async (): Promise<Found> => ({
+      query,
+      results: await api.get<SearchResults>(
+        `/search?q=${encodeURIComponent(query)}`,
+      ),
+    }),
     enabled: query !== "",
     placeholderData: keepPreviousData,
   });
